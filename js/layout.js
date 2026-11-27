@@ -17,9 +17,12 @@ const VIEW_RENDERERS = {
 
 function render(){
   if(typeof DriveSync !== 'undefined' && DriveSync.needsLogin()){
+    document.title = 'EngVocab';
     root.innerHTML = DriveSync.loginHtml();
     return;
   }
+  const s = typeof currentSetId !== 'undefined' && typeof getSet === 'function' ? getSet(currentSetId) : null;
+  document.title = (view !== 'home' && s && s.title) ? `EngVocab - ${s.title}` : 'EngVocab';
   const fn = window[VIEW_RENDERERS[view]];
   if(typeof fn === 'function') return fn();
 }
