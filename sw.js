@@ -1,4 +1,4 @@
-const CACHE_NAME = 'engvocab-cache-v18';
+const CACHE_NAME = 'engvocab-cache-v19';
 const PRECACHE_URLS = [
   './',
   './index.html',

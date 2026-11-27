@@ -236,22 +236,18 @@ function termRowHtml(t){
   }
   return `
     <div class="term-row">
+      <div class="t">
+        <div>${escapeHtml(t.term)} ${t.mastered?'<span class="mastered-tag">✓ Know</span>':''}</div>
+        ${t.pos || t.phonetic ? `<div class="t-meta">${t.pos?`<span class="pos-tag">${escapeHtml(t.pos)}</span>`:''} ${t.phonetic?`<span class="phonetic">${escapeHtml(t.phonetic)}</span>`:''}</div>` : ''}
+      </div>
+      <div class="sep"></div>
+      <div class="d-def ${hideDefinitions?'revealable':''} ${hideDefinitions && !revealedIds.has(t.id)?'hidden-def':''}" ${hideDefinitions?`onclick="toggleRevealTerm('${t.id}')" title="Click to show / hide this definition"`:''}><span>${escapeHtml(t.definition)}</span></div>
       <div class="term-row-icons">
         <button class="icon-btn round-btn small" title="${t.starred?'Unstar':'Star as important'}" onclick="toggleStarTerm('${t.id}')">${t.starred?'<img src="img/icon/star2.png" class="theme-icon theme-icon-color">':'<img src="img/icon/star1.png" class="theme-icon">'}</button>
         <button class="icon-btn round-btn small" title="Read aloud" onclick="speak(${jsArg(t.term)},'en-US')"><img src="img/icon/volume-2.png" class="theme-icon"></button>
         <button class="icon-btn round-btn small" title="Edit" onclick="startInlineEdit('${t.id}')"><img src="img/icon/pencil.png" class="theme-icon"></button>
       </div>
-      <div class="term-row-content">
-        <div class="t">
-          <div>${escapeHtml(t.term)} ${t.mastered?'<span class="mastered-tag">✓ Know</span>':''}</div>
-          ${t.pos || t.phonetic ? `<div class="t-meta">${t.pos?`<span class="pos-tag">${escapeHtml(t.pos)}</span>`:''} ${t.phonetic?`<span class="phonetic">${escapeHtml(t.phonetic)}</span>`:''}</div>` : ''}
-        </div>
-        <div class="sep"></div>
-        <div class="d ${hideDefinitions?'revealable':''} ${hideDefinitions && !revealedIds.has(t.id)?'hidden-def':''}" ${hideDefinitions?`onclick="toggleRevealTerm('${t.id}')" title="Click to show / hide this definition"`:''}>
-          <div>${escapeHtml(t.definition)}</div>
-          ${t.example ? `<div class="d-example">“${escapeHtml(t.example)}”</div>` : ''}
-        </div>
-      </div>
+      ${t.example ? `<div class="d-example">“${escapeHtml(t.example)}”</div>` : ''}
     </div>
   `;
 }
