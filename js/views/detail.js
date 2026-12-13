@@ -37,7 +37,6 @@ function renderDetail(){
     previewFlipped = false;
   }
   const ms = setMasteryStats(s);
-  const dueIds = dueTermIds(s);
   const pt = s.terms[previewIndex];
 
   root.innerHTML = `
@@ -92,10 +91,6 @@ function renderDetail(){
             <button class="fc-nav" title="Next" onclick="previewNext()"><img src="img/icon/chevron-right.png" class="theme-icon"></button>
           </div>
         </div>
-        ${dueIds.length ? `
-          <button class="review-due-btn" onclick="startDueReview()">
-            <span>Review (${dueIds.length})</span><span class="review-due-go">Start →</span>
-          </button>` : ''}
         <div class="mode-tabs">
           <div class="mode-tab" onclick="go('flashcards')">Flashcards</div>
           <div class="mode-tab" onclick="go('learn')">Learn</div>

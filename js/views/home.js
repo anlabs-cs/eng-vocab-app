@@ -7,13 +7,12 @@ let homeSortMode = 'recent'; // 'recent' | 'title'
 
 function setCardHtml(s){
   const ms = setMasteryStats(s);
-  const due = dueTermIds(s).length;
   const displayTitle = s.title && s.title.trim() ? escapeHtml(s.title) : '(Draft)';
   return `
     <div class="set-card" onclick="openSet('${s.id}')">
       <div class="set-card-main">
         <div class="name">${displayTitle}</div>
-        <div class="meta">${s.terms.length} term${s.terms.length===1?'':'s'}${s.terms.length ? ` · ${ms.pct}% known` : ''}${due ? ` · <span class="due-tag">${due} to review</span>` : ''}</div>
+        <div class="meta">${s.terms.length} term${s.terms.length===1?'':'s'}${s.terms.length ? ` · ${ms.pct}% known` : ''}</div>
         ${s.terms.length ? `<div class="mini-progress"><div class="mini-progress-fill" style="width:${ms.pct}%"></div></div>` : ''}
       </div>
       <button class="del" title="Delete set" aria-label="Delete set" onclick="event.stopPropagation(); deleteSet('${s.id}')"><img src="img/icon/x.png" class="theme-icon" alt=""></button>
@@ -59,7 +58,6 @@ function groupSetsByRecency(sets){
 
 function renderHome(){
   const streak = getStreak();
-  const dueTotal = totalDueCount();
   const q = homeSearchQuery.trim().toLowerCase();
   const filtered = SETS.filter(s => !q || (s.title||'').toLowerCase().includes(q));
 
@@ -95,7 +93,7 @@ function renderHome(){
   root.innerHTML = `
     ${topNav()}
     <div class="page">
-      ${SETS.length>0 ? todayHtml(streak, dueTotal) : ''}
+      ${SETS.length>0 ? todayHtml(streak) : ''}
 
       <div class="section-head">
         <h2 class="section-title">Sets</h2>
@@ -121,40 +119,37 @@ function renderHome(){
   `;
 }
 
-/* "Today" block: what to review now, across all sets */
-function todayHtml(streak, dueTotal){
-  const dueSets = SETS.map(s=>({s, n:dueTermIds(s).length})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n);
-  const streakText = streak.current>0
-    ? `${streak.current}-day streak${streak.longest>streak.current ? ` · best ${streak.longest}` : ''}`
+const STREAK_FLAME_SVG = '<svg class="streak-flame" viewBox="0 0 24 24" aria-hidden="true">'
+  + '<path fill="currentColor" d="M12.2 1.8c.2 2.4-.9 4.2-2.2 5.7-.9 1.1-1.7 2-1.8 3.4-.7-.5-1.1-1.3-1.1-2.2 0-.4.1-.8.2-1.2-2.1 1.6-3.5 4.2-3.5 7 0 4.6 3.6 8.1 8.2 8.1s8.2-3.5 8.2-8.1c0-2.6-1.2-5.1-3.2-6.8.1.5.1 1 0 1.5-.2 1-.9 1.8-1.8 2.2.5-1.6.1-3.4-.9-4.8-.7-1-1.5-2.1-2.1-4.8z"/>'
+  + '<path class="streak-flame-inner" d="M12.3 10.6c.2 1.6-.6 2.8-1.5 3.8-.6.7-1.1 1.3-1.1 2.2 0 1.8 1.4 3.2 3.2 3.2s3.2-1.4 3.2-3.2c0-1.6-.9-3.1-2.2-4-.5-.4-1.1-1-1.6-2z"/>'
+  + '</svg>';
+
+function streakTierClass(days){
+  if(days >= 200) return 'streak-t6';
+  if(days >= 100) return 'streak-t5';
+  if(days >= 30) return 'streak-t4';
+  if(days >= 10) return 'streak-t3';
+  if(days >= 3) return 'streak-t2';
+  if(days >= 1) return 'streak-t1';
+  return 'streak-t0';
+}
+
+/* "Today" block: daily header + TikTok-style streak badge */
+function todayHtml(streak){
+  const cur = streak.current || 0;
+  const tier = (cur > 0 && streak.studiedToday) ? streakTierClass(cur) : 'streak-t0';
+  const title = cur > 0
+    ? (streak.studiedToday ? `${cur}-day streak` : `Study today to keep your ${cur}-day streak`)
     : 'Study today to start a streak';
+  const badgeHtml = `<span class="streak-badge ${tier}" title="${title}">${STREAK_FLAME_SVG}<span class="streak-num">${cur}</span></span>${streak.longest > cur ? `<span class="streak-best">best ${streak.longest}</span>` : ''}`;
   return `
     <section class="today">
       <div class="today-head">
         <h1 class="today-title">Today</h1>
-        <span class="today-streak">${streakText}</span>
+        <div class="today-streak">${badgeHtml}</div>
       </div>
-      ${dueTotal>0 ? `
-        <p class="today-lead"><strong>${dueTotal}</strong> review.</p>
-        <ul class="today-list">
-          ${dueSets.map(({s,n})=>`
-            <li>
-              <button class="today-row" onclick="reviewSet('${s.id}')">
-                <span class="today-set">${escapeHtml(s.title || '(Untitled)')}</span>
-                <span class="today-count">${n}</span>
-                <span class="today-go">Review →</span>
-              </button>
-            </li>`).join('')}
-        </ul>
-      ` : `<p class="today-lead">Nothing to review right now. Learn something new below.</p>`}
     </section>
   `;
-}
-
-function reviewSet(id){
-  const s = getSet(id);
-  if(!s) return;
-  currentSetId = id;
-  go('learn', {onlyIds: dueTermIds(s), reviewLabel: 'Review'});
 }
 
 function setSearchQuery(val){

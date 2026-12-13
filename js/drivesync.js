@@ -199,11 +199,12 @@ const DriveSync = (function () {
     return res;
   }
 
-  async function fetchEmail() {
-    const res = await authFetch('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)');
+  async function fetchUserInfo() {
+    const res = await authFetch('https://www.googleapis.com/drive/v3/about?fields=user(displayName,emailAddress,photoLink)');
     if (!res.ok) throw new Error('about ' + res.status);
     const data = await res.json();
-    return (data.user && data.user.emailAddress) || '';
+    const u = data.user || {};
+    return { name: u.displayName || '', email: u.emailAddress || '', photo: u.photoLink || '' };
   }
 
   function setLogin(patch) {
@@ -253,7 +254,7 @@ const DriveSync = (function () {
      (empty Drive file) starts from the guest data instead of from nothing.
      Nothing local changes unless every Drive call succeeded. */
   async function adoptAccount() {
-    const email = await fetchEmail();
+    const { name, email, photo } = await fetchUserInfo();
     const fileId = await ensureFile();
     const remote = await downloadRemote(fileId);
     const guestSets = ls(STORAGE_KEY);
@@ -269,7 +270,7 @@ const DriveSync = (function () {
       ls(STREAK_KEY, remote.streak ? JSON.stringify(remote.streak) : null);
     }
     ls(CURRENT_SET_KEY, null);
-    saveMeta({ linked: true, email, fileId, lastSavedAt: Date.now(), dirty: false, dirtySince: 0 });
+    saveMeta({ linked: true, name, email, photo, fileId, lastSavedAt: Date.now(), dirty: false, dirtySince: 0 });
     ss(DRIVE_SYNCED_KEY, '1');
   }
 
@@ -406,6 +407,14 @@ const DriveSync = (function () {
       ss(DRIVE_SYNCED_KEY, '1');
       if (localRev === revAtMerge) saveMeta({ dirty: false, dirtySince: 0 });
       saveMeta({ lastSavedAt: Date.now() });
+      if (!loadMeta().photo || !loadMeta().name) {
+        fetchUserInfo().then(({ name, email, photo }) => {
+          if (name || photo || email) {
+            saveMeta({ ...(name ? { name } : {}), ...(email ? { email } : {}), ...(photo ? { photo } : {}) });
+            refreshUi();
+          }
+        }).catch(() => {});
+      }
       setStatus('saved');
       if (localChanged || streakChanged) renderIfSafe();
     } catch (e) {
@@ -517,18 +526,22 @@ const DriveSync = (function () {
     return 'is-ok';
   }
 
-  function chipText() {
-    if (needsRelogin) return 'Reconnect to save';
-    const t = statusText();
-    return t.replace('Saved at ', 'Saved ');
+  function chipText(meta) {
+    if (needsRelogin) return 'Reconnect';
+    if (status === 'syncing') return 'Saving...';
+    if (status === 'unsynced' || status === 'error') return 'Not synced';
+    return (meta && (meta.name || (meta.email ? meta.email.split('@')[0] : ''))) || '';
   }
 
   function panelHtml(meta) {
     return `
       <div class="drive-panel" onclick="event.stopPropagation()">
         <div class="drive-panel-head">
-          <div class="drive-panel-title">Google Drive</div>
-          <div class="drive-panel-email">${escapeHtml(meta.email || 'Signed in')}</div>
+          ${meta.photo ? `<img class="drive-avatar" src="${escapeAttr(meta.photo)}" alt="" referrerpolicy="no-referrer">` : GOOGLE_G}
+          <div class="drive-panel-head-info">
+            <div class="drive-panel-title">${escapeHtml(meta.name || 'Google Drive')}</div>
+            <div class="drive-panel-email">${escapeHtml(meta.email || 'Signed in')}</div>
+          </div>
         </div>
         <div class="drive-panel-status ${statusClass()}"><span class="drive-dot"></span>${escapeHtml(statusText())}</div>
         ${(needsRelogin || tokenExpired()) ? '<p class="drive-panel-note">Your session has expired. Your data is still kept on this device.</p>' : ''}
@@ -550,10 +563,11 @@ const DriveSync = (function () {
     if (!meta.linked) {
       return '<button class="btn-ghost drive-signin" onclick="DriveSync.signIn()" title="Save and sync your data with Google Drive"><span class="drive-dot"></span>Sign in with Google</button>';
     }
+    const text = chipText(meta);
     return `
       <div class="drive-wrap">
         <button class="drive-chip ${statusClass()}" onclick="DriveSync.togglePanel(event)" aria-expanded="${panelOpen}" title="${escapeAttr(meta.email || 'Google Drive')}">
-          <span class="drive-dot"></span><span class="drive-chip-text">${escapeHtml(chipText())}</span>
+          ${meta.photo ? `<img class="drive-avatar" src="${escapeAttr(meta.photo)}" alt="" referrerpolicy="no-referrer">` : GOOGLE_G}<span class="drive-dot"></span>${text ? `<span class="drive-chip-text">${escapeHtml(text)}</span>` : ''}
         </button>
         ${panelOpen ? panelHtml(meta) : ''}
       </div>`;

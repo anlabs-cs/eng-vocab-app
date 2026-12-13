@@ -72,7 +72,6 @@ document.addEventListener('keydown', (e)=>{
     else if(key==='f'){ go('flashcards'); }
     else if(key==='l'){ go('learn'); }
     else if(key==='t'){ go('test-setup'); }
-    else if(key==='r' && dueTermIds(s).length){ startDueReview(); }
     else if(key==='s'){ const t = s.terms[previewIndex]; if(t) speak(t.term, 'en-US'); }
   }
   else if(view==='flashcards'){

@@ -31,7 +31,16 @@ function recordStudyActivity(){
     saveStreak(s);
   }
 }
-function getStreak(){ return loadStreak(); }
+function getStreak(){
+  const s = loadStreak();
+  const today = todayStr();
+  const yesterday = todayStr(new Date(Date.now() - 86400000));
+  if(s.current > 0 && s.lastDate !== today && s.lastDate !== yesterday){
+    s.current = 0;
+    saveStreak(s);
+  }
+  return { ...s, studiedToday: s.lastDate === today };
+}
 
 /* ---------------------------------------------------------
    SPACED REPETITION (Leitner boxes)

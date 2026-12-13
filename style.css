@@ -46,28 +46,27 @@
 }
 
 :root[data-theme="dark"] {
-  /* night-desk: deep ink-slate sheet on a near-black desk,
-     amber lamp-light accent, soft red margin rule */
-  --bg: #0d0f13;
-  --desk: #0d0f13;
-  --margin-line: rgba(240, 124, 112, 0.42);
-  --paper: #191c23;
-  --paper-2: #222631;
-  --ink: #edeff3;
-  --ink-2: #cfd3dc;
-  --ink-3: #9ba2b0;
-  --rule: #2a2f3a;
-  --rule-strong: #3c4352;
-  --accent: #f2a65a;
-  --accent-ink: #1a1408;
-  --accent-soft: rgba(242, 166, 90, 0.13);
-  --good: #7fcf95;
-  --good-soft: rgba(127, 207, 149, 0.14);
-  --bad: #ff8f85;
-  --bad-soft: rgba(255, 143, 133, 0.13);
-  --mark: rgba(242, 166, 90, 0.28);
-  --card-margin: rgba(240, 124, 112, 0.28);
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
+  /* night-desk: clean dark slate sheet, soft sky-blue accent */
+  --bg: #12141a;
+  --desk: #12141a;
+  --margin-line: rgba(245, 130, 118, 0.65);
+  --paper: #1b1f27;
+  --paper-2: #252a35;
+  --ink: #f0f3f8;
+  --ink-2: #c4cbd8;
+  --ink-3: #8a94a6;
+  --rule: #323948;
+  --rule-strong: #4b5468;
+  --accent: #6ea8fe;
+  --accent-ink: #0d1522;
+  --accent-soft: rgba(110, 168, 254, 0.14);
+  --good: #6fd38c;
+  --good-soft: rgba(111, 211, 140, 0.14);
+  --bad: #ff857a;
+  --bad-soft: rgba(255, 133, 122, 0.14);
+  --mark: rgba(110, 168, 254, 0.26);
+  --card-margin: rgba(245, 130, 118, 0.5);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.38), 0 8px 24px rgba(0, 0, 0, 0.32);
 
   --scrollbar-thumb: rgba(255, 255, 255, 0.2);
   --scrollbar-thumb-hover: rgba(255, 255, 255, 0.38);
@@ -265,6 +264,12 @@ kbd {
   font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap;
 }
 .drive-chip:hover { border-color: var(--rule-strong); background: var(--paper); }
+.drive-avatar { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; flex: none; }
+.drive-chip .login-g { width: 16px; height: 16px; padding: 1px; }
+.drive-panel-head { display: flex; align-items: center; gap: 10px; }
+.drive-panel-head .drive-avatar { width: 32px; height: 32px; }
+.drive-panel-head .login-g { width: 28px; height: 28px; padding: 2px; }
+.drive-panel-head-info { min-width: 0; flex: 1; }
 .drive-panel {
   position: absolute; right: 0; top: calc(100% + 8px); z-index: 30;
   width: 290px; padding: 16px;
@@ -388,9 +393,27 @@ h1.set-title {
   margin-bottom: 28px;
   border-bottom: 1px solid var(--rule);
 }
-.today-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.today-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .today-title { font-size: 44px; margin: 0; line-height: 1.1; }
-.today-streak { color: var(--ink-3); font-size: 14px; }
+.today-streak { display: inline-flex; align-items: center; gap: 10px; color: var(--ink-3); font-size: 14px; }
+.streak-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 12px; border-radius: 999px;
+  font-weight: 700; font-variant-numeric: tabular-nums;
+  background: var(--paper-2); border: 1px solid var(--rule);
+  color: var(--streak-color, var(--ink-3));
+}
+.streak-flame { width: 18px; height: 18px; flex: none; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.14)); }
+.streak-flame-inner { fill: rgba(255, 255, 255, 0.72); }
+.streak-num { font-size: 17px; line-height: 1; }
+.streak-best { font-size: 13px; color: var(--ink-3); }
+.streak-t0 { --streak-color: var(--ink-3); opacity: .85; }
+.streak-t1 { --streak-color: #f59e0b; border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.1); }
+.streak-t2 { --streak-color: #ff5722; border-color: rgba(255, 87, 34, 0.35); background: rgba(255, 87, 34, 0.1); }
+.streak-t3 { --streak-color: #ff2d55; border-color: rgba(255, 45, 85, 0.35); background: rgba(255, 45, 85, 0.1); }
+.streak-t4 { --streak-color: #a855f7; border-color: rgba(168, 85, 247, 0.35); background: rgba(168, 85, 247, 0.1); }
+.streak-t5 { --streak-color: #0ea5e9; border-color: rgba(14, 165, 233, 0.35); background: rgba(14, 165, 233, 0.1); }
+.streak-t6 { --streak-color: #eab308; border-color: rgba(234, 179, 8, 0.45); background: rgba(234, 179, 8, 0.14); }
 .today-lead { font-family: var(--serif); font-size: 20px; color: var(--ink-2); margin: 10px 0 14px; }
 .today-lead strong { color: var(--accent); font-weight: 700; }
 .today-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
