@@ -3,7 +3,7 @@
    Search + "Recent" sort + history grouped by time
 ========================================================= */
 let homeSearchQuery = '';
-let homeSortMode = 'recent'; // 'recent' | 'title'
+let homeSortMode = 'recent'; // 'recent' | 'starred' | 'title'
 
 function setCardHtml(s){
   const ms = setMasteryStats(s);
@@ -11,7 +11,7 @@ function setCardHtml(s){
   return `
     <div class="set-card" onclick="openSet('${s.id}')">
       <div class="set-card-main">
-        <div class="name">${displayTitle}</div>
+        <div class="name">${displayTitle}${s.starred ? ' <svg class="bookmark-icon saved" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>' : ''}</div>
         <div class="meta">${s.terms.length} term${s.terms.length===1?'':'s'}${s.terms.length ? ` · ${ms.pct}% known` : ''}</div>
         ${s.terms.length ? `<div class="mini-progress"><div class="mini-progress-fill" style="width:${ms.pct}%"></div></div>` : ''}
       </div>
@@ -77,6 +77,13 @@ function renderHome(){
         <div>Try a different search term.</div>
       </div>
     `;
+  } else if(homeSortMode==='starred'){
+    const starred = filtered.filter(s=>s.starred)
+      .slice()
+      .sort((a,b)=>(b.lastOpened||b.createdAt||0)-(a.lastOpened||a.createdAt||0));
+    bodyHtml = starred.length
+      ? `<div class="set-grid">${starred.map(setCardHtml).join('')}</div>`
+      : `<div class="empty-state"><div class="big">No saved sets</div><div>Open a set and click the star icon to save it here.</div></div>`;
   } else if(homeSortMode==='title'){
     const sorted = filtered.slice().sort((a,b)=>(a.title||'').localeCompare(b.title||''));
     bodyHtml = `<div class="set-grid">${sorted.map(setCardHtml).join('')}</div>`;
@@ -109,6 +116,7 @@ function renderHome(){
           </div>
           <select class="sort-select" onchange="setSortMode(this.value)" aria-label="Sort sets">
             <option value="recent" ${homeSortMode==='recent'?'selected':''}>Recent</option>
+            <option value="starred" ${homeSortMode==='starred'?'selected':''}>Saved</option>
             <option value="title" ${homeSortMode==='title'?'selected':''}>A–Z</option>
           </select>
         </div>
@@ -125,11 +133,11 @@ const STREAK_FLAME_SVG = '<svg class="streak-flame" viewBox="0 0 24 24" aria-hid
   + '</svg>';
 
 function streakTierClass(days){
-  if(days >= 200) return 'streak-t6';
-  if(days >= 100) return 'streak-t5';
-  if(days >= 30) return 'streak-t4';
-  if(days >= 10) return 'streak-t3';
-  if(days >= 3) return 'streak-t2';
+  if(days >= 1000) return 'streak-t6';
+  if(days >= 300) return 'streak-t5';
+  if(days >= 200) return 'streak-t4';
+  if(days >= 100) return 'streak-t3';
+  if(days >= 30) return 'streak-t2';
   if(days >= 1) return 'streak-t1';
   return 'streak-t0';
 }

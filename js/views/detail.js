@@ -46,7 +46,7 @@ function renderDetail(){
       <div class="set-header">
         <h1 class="set-title">${escapeHtml(s.title)}</h1>
         <div class="icon-btn-row set-header-actions">
-          <button class="icon-btn round-btn" title="${s.starred?'Unsave':'Save set'}" onclick="toggleStarSet('${s.id}')">${s.starred?'<img src="img/icon/star2.png" class="theme-icon theme-icon-color">':'<img src="img/icon/star1.png" class="theme-icon">'}</button>
+          <button class="icon-btn round-btn" title="${s.starred?'Unsave':'Save set'}" onclick="toggleStarSet('${s.id}')"><svg class="bookmark-icon ${s.starred?'saved':''}" viewBox="0 0 24 24" aria-hidden="true"><path fill="${s.starred?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>
           <button class="icon-btn round-btn" title="Share" onclick="shareSet('${s.id}')"><img src="img/icon/share-2.png" class="theme-icon"></button>
           <div style="position:relative;">
             <button class="icon-btn round-btn" title="More" onclick="toggleDetailMenu(event)"><img src="img/icon/menu.png" class="theme-icon"></button>
@@ -238,7 +238,6 @@ function termRowHtml(t){
       <div class="sep"></div>
       <div class="d-def ${hideDefinitions?'revealable':''} ${hideDefinitions && !revealedIds.has(t.id)?'hidden-def':''}" ${hideDefinitions?`onclick="toggleRevealTerm('${t.id}')" title="Click to show / hide this definition"`:''}><span>${escapeHtml(t.definition)}</span></div>
       <div class="term-row-icons">
-        <button class="icon-btn round-btn small" title="${t.starred?'Unstar':'Star as important'}" onclick="toggleStarTerm('${t.id}')">${t.starred?'<img src="img/icon/star2.png" class="theme-icon theme-icon-color">':'<img src="img/icon/star1.png" class="theme-icon">'}</button>
         <button class="icon-btn round-btn small" title="Read aloud" onclick="speak(${jsArg(t.term)},'en-US')"><img src="img/icon/volume-2.png" class="theme-icon"></button>
         <button class="icon-btn round-btn small" title="Edit" onclick="startInlineEdit('${t.id}')"><img src="img/icon/pencil.png" class="theme-icon"></button>
       </div>

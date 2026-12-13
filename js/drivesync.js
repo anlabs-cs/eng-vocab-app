@@ -527,9 +527,6 @@ const DriveSync = (function () {
   }
 
   function chipText(meta) {
-    if (needsRelogin) return 'Reconnect';
-    if (status === 'syncing') return 'Saving...';
-    if (status === 'unsynced' || status === 'error') return 'Not synced';
     return (meta && (meta.name || (meta.email ? meta.email.split('@')[0] : ''))) || '';
   }
 

@@ -408,12 +408,12 @@ h1.set-title {
 .streak-num { font-size: 17px; line-height: 1; }
 .streak-best { font-size: 13px; color: var(--ink-3); }
 .streak-t0 { --streak-color: var(--ink-3); opacity: .85; }
-.streak-t1 { --streak-color: #f59e0b; border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.1); }
-.streak-t2 { --streak-color: #ff5722; border-color: rgba(255, 87, 34, 0.35); background: rgba(255, 87, 34, 0.1); }
-.streak-t3 { --streak-color: #ff2d55; border-color: rgba(255, 45, 85, 0.35); background: rgba(255, 45, 85, 0.1); }
-.streak-t4 { --streak-color: #a855f7; border-color: rgba(168, 85, 247, 0.35); background: rgba(168, 85, 247, 0.1); }
-.streak-t5 { --streak-color: #0ea5e9; border-color: rgba(14, 165, 233, 0.35); background: rgba(14, 165, 233, 0.1); }
-.streak-t6 { --streak-color: #eab308; border-color: rgba(234, 179, 8, 0.45); background: rgba(234, 179, 8, 0.14); }
+.streak-t1 { --streak-color: #ff8c1a; border-color: rgba(255, 140, 26, 0.38); background: rgba(255, 140, 26, 0.12); }
+.streak-t2 { --streak-color: #ff4500; border-color: rgba(255, 69, 0, 0.4); background: rgba(255, 69, 0, 0.12); }
+.streak-t3 { --streak-color: #ec4899; border-color: rgba(236, 72, 153, 0.38); background: rgba(236, 72, 153, 0.12); }
+.streak-t4 { --streak-color: #7c3aed; border-color: rgba(124, 58, 237, 0.42); background: rgba(124, 58, 237, 0.14); }
+.streak-t5 { --streak-color: #2563eb; border-color: rgba(37, 99, 235, 0.4); background: rgba(37, 99, 235, 0.13); }
+.streak-t6 { --streak-color: #16a34a; border-color: rgba(22, 163, 74, 0.42); background: rgba(22, 163, 74, 0.14); }
 .today-lead { font-family: var(--serif); font-size: 20px; color: var(--ink-2); margin: 10px 0 14px; }
 .today-lead strong { color: var(--accent); font-weight: 700; }
 .today-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
@@ -474,7 +474,10 @@ h1.set-title {
   cursor: pointer;
 }
 .set-card-main { flex: 1; min-width: 0; }
-.set-card .name { font-family: var(--serif); font-size: 21px; line-height: 1.25; }
+.set-card .name { font-family: var(--serif); font-size: 21px; line-height: 1.25; display: flex; align-items: center; gap: 7px; }
+.bookmark-icon { width: 19px; height: 19px; display: block; color: var(--ink-2); flex: none; }
+.bookmark-icon.saved { color: #eab308; }
+.set-card .bookmark-icon { width: 19px; height: 19px; }
 .set-card:hover .name { color: var(--accent); }
 .set-card .meta { font-size: 14px; color: var(--ink-3); margin-top: 2px; }
 .due-tag { color: var(--accent); font-weight: 600; }
