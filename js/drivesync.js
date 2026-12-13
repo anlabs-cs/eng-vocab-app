@@ -568,7 +568,7 @@ const DriveSync = (function () {
         <button class="icon-btn login-theme" title="${currentTheme() === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}" onclick="toggleTheme()">${currentTheme() === 'light' ? '<img src="img/icon/moon.png" class="theme-icon">' : '<img src="img/icon/sun.png" class="theme-icon">'}</button>
         <div class="login-card">
           <img src="img/icon/icon-512.png" class="login-logo" alt="">
-          <div class="login-brand">EngVocab</div>
+          <div class="login-brand">EngVocabs</div>
           <h1 class="login-title">Sign in to keep learning</h1>
           <p class="login-lead">Your sets, review progress and study streak are saved to your Google Drive, so they follow you to any device.</p>
           <button class="login-google" onclick="DriveSync.signIn()" ${login.busy ? 'disabled' : ''}>

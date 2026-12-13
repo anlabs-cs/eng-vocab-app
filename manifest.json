@@ -1,6 +1,6 @@
 {
   "name": "Eng Vocab",
-  "short_name": "EngVocab",
+  "short_name": "EngVocabs",
   "description": "Ứng dụng học từ vựng tiếng Anh chạy trên trình duyệt, không cần backend.",
   "start_url": "./index.html",
   "display": "standalone",

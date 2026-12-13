@@ -17,12 +17,12 @@ const VIEW_RENDERERS = {
 
 function render(){
   if(typeof DriveSync !== 'undefined' && DriveSync.needsLogin()){
-    document.title = 'EngVocab';
+    document.title = 'EngVocabs';
     root.innerHTML = DriveSync.loginHtml();
     return;
   }
   const s = typeof currentSetId !== 'undefined' && typeof getSet === 'function' ? getSet(currentSetId) : null;
-  document.title = (view !== 'home' && s && s.title) ? `EngVocab - ${s.title}` : 'EngVocab';
+  document.title = (view !== 'home' && s && s.title) ? `EngVocabs - ${s.title}` : 'EngVocabs';
   const fn = window[VIEW_RENDERERS[view]];
   if(typeof fn === 'function') return fn();
 }
@@ -30,7 +30,7 @@ function render(){
 function topNav(){
   return `
     <div class="topnav">
-      <div class="brand" onclick="go('home')">EngVocab</div>
+      <div class="brand" onclick="go('home')">EngVocabs</div>
       <div class="spacer"></div>
       <div class="drive-box" id="driveBox">${typeof driveUiHtml === 'function' ? driveUiHtml() : ''}</div>
       <button class="icon-btn" title="${currentTheme()==='light'?'Switch to dark mode':'Switch to light mode'}" onclick="toggleTheme()">${currentTheme()==='light'?'<img src="img/icon/moon.png" class="theme-icon">':'<img src="img/icon/sun.png" class="theme-icon">'}</button>
