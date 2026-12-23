@@ -20,9 +20,9 @@ const DRIVE_TOKEN_KEY = 'vocabapp_drive_token_v1';   // localStorage: {token,exp
 const DRIVE_SYNCED_KEY = 'vocabapp_drive_synced_v1'; // sessionStorage: full sync already done this session
 const GUEST_DATA_KEY = 'vocabapp_guest_data_v1';     // localStorage: guest {sets,streak} stashed while signed in
 const GUEST_OK_KEY = 'vocabapp_guest_ok_v1';         // localStorage: user chose to use the app without signing in
-const DRIVE_DEBOUNCE_MS = 5000;
-const DRIVE_MAX_WAIT_MS = 60000;
-const DRIVE_RETRY_MS = 30000;
+const DRIVE_DEBOUNCE_MS = 1000;
+const DRIVE_MAX_WAIT_MS = 10000;
+const DRIVE_RETRY_MS = 10000;
 const DRIVE_KEEPALIVE_LIMIT = 60 * 1024; // keepalive requests are capped at ~64KB
 
 const DriveSync = (function () {
@@ -444,7 +444,7 @@ const DriveSync = (function () {
     scheduleAutosave();
   }
 
-  // debounce 5s after the last change, but never wait more than 60s since the first
+  // debounce 1s after the last change, but never wait more than 10s since the first
   function scheduleAutosave() {
     const meta = loadMeta();
     if (!meta.linked || !meta.autosave || !meta.dirty) return;
