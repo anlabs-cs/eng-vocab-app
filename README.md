@@ -87,7 +87,7 @@ Hoặc các cột cách nhau bằng Tab (dán từ Excel/Sheets) hay file CSV, t
 ## Hướng dẫn sử dụng & Cài đặt
 
 ### Cách 1: Sử dụng và Cài đặt từ Web (Khuyên dùng)
-Truy cập ứng dụng tại: **[Eng-Vocab Web](https://anlabs-cs.github.io/eng-vocab-app/)**
+Truy cập ứng dụng tại: **[Eng-Vocabs Web](https://https://engvocabs.vercel.app)**
 
 **Để cài đặt ứng dụng về máy tính (Dùng vĩnh viễn không cần mạng):**
 1. Mở link web bằng trình duyệt **Google Chrome** hoặc **Microsoft Edge**.
