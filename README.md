@@ -1,117 +1,111 @@
-# Eng Vocab App
+<div align="center">
 
-Ứng dụng học từ vựng tiếng Anh tối giản, chạy 100% trên trình duyệt và hỗ trợ offline hoàn toàn (không cần backend/server). Thích hợp để người học tự học, tự lưu trữ và cài đặt vĩnh viễn trên máy cá nhân.
+<br />
 
-## Tính năng nổi bật
-- **Học tập chủ động:** Tạo bộ từ, học bằng flashcard, ôn luyện với chế độ Learn, làm bài kiểm tra và theo dõi chuỗi ngày học (streak).
-- **Lặp lại ngắt quãng:** Mỗi từ có lịch ôn riêng (1 → 2 → 4 → 8 → 16 → 32 ngày; trả lời sai thì quay lại từ đầu). Trang chủ và trang bộ từ hiện số từ cần ôn hôm nay, bấm **Review** để ôn đúng những từ đó.
-- **Học lại từ sai:** Sau Flashcards / Learn / Test có nút học lại riêng các từ chưa thuộc hoặc làm sai.
-- **Thông tin từ đầy đủ:** Ngoài nghĩa, mỗi từ có thể có loại từ, phiên âm và câu ví dụ.
-- **Nhập nhanh:** Dán danh sách hoặc tải file `.txt` / `.csv` / `.tsv` (xuất từ Excel, Google Sheets, Anki), tự dịch nghĩa còn trống sang tiếng Việt.
-- **Hoạt động Offline (PWA):** Có thể cài đặt ứng dụng thành phần mềm độc lập trên máy tính/điện thoại. Sau khi cài, ứng dụng hoạt động không cần mạng Internet (trừ tính năng gợi ý nghĩa).
-- **Đăng nhập Google & đồng bộ:** Đăng nhập bằng Google để lưu bộ từ, tiến độ và streak vào Google Drive (thư mục ẩn của ứng dụng), dùng chung trên nhiều máy. Mở lại web vẫn giữ đăng nhập. Có thể chọn **Dùng không cần đăng nhập** — khi đó dữ liệu chỉ lưu trên trình duyệt; đăng xuất sẽ đưa dữ liệu về đúng như trước khi đăng nhập.
-- **Phát âm từ vựng:** Tích hợp sẵn *Web Speech API (Text-to-Speech)* đọc tiếng Anh.
-- **Giao diện thân thiện:** Dark Mode, dùng tốt trên điện thoại, có [phím tắt](#phím-tắt) cho các thao tác chính.
+<a href="https://engvocabs.vercel.app">
+  <img src="img/icon/icon-512.png" alt="EngVocabs Logo" width="96" />
+</a>
 
-## Phím tắt
+<h1>EngVocabs</h1>
 
-Phím tắt không hoạt động khi đang gõ trong ô nhập (trừ các tổ hợp có `Ctrl`). Nhấn `Esc` để thoát khỏi ô nhập.
+<p><strong>Sổ tay học từ vựng tiếng Anh tối giản ngay trên trình duyệt <br>Flashcards, Learn, Test, đồng bộ Google Drive và học offline không quảng cáo.</strong></p>
 
-| Màn hình | Phím | Tác dụng |
-|---|---|---|
-| Mọi nơi | `D` | Bật/tắt Dark Mode |
-| | `Esc` | Đóng menu/hộp thoại, hoặc quay lại màn hình trước (không áp dụng khi đang sửa bộ từ hay làm bài test, để tránh mất dữ liệu) |
-| Trang chủ | `/` | Tìm bộ từ |
-| | `N` | Tạo bộ từ mới |
-| Trang bộ từ | `Space` | Lật thẻ xem trước |
-| | `←` / `→` | Thẻ trước / thẻ sau |
-| | `S` | Đọc to từ đang xem |
-| | `F` / `L` / `T` | Mở Flashcards / Learn / Test |
-| | `R` | Ôn các từ đến hạn |
-| | `E` | Sửa bộ từ |
-| Sửa bộ từ | `Enter` (ở ô **Term**) | Chuyển sang ô Definition của cùng thẻ |
-| | `Enter` (ở ô **Definition**) | Dùng nghĩa gợi ý (khi ô còn trống) |
-| | `Ctrl` + `Enter` | Thêm thẻ mới và nhảy tới ô Term |
-| | `Ctrl` + `S` | Lưu bộ từ |
-| Flashcards | `Space` / `↑` / `↓` | Lật thẻ |
-| | `→` hoặc `2` | Đã thuộc |
-| | `←` hoặc `1` | Chưa thuộc |
-| | `Z` / `Backspace` | Hoàn tác thẻ vừa đánh dấu |
-| | `S` | Đọc to mặt thẻ đang hiện |
-| | `O` | Mở tuỳ chọn |
-| Learn (trắc nghiệm) | `1`–`9` | Chọn đáp án |
-| | `?` | Không biết |
-| | `Enter` / `Space` | Câu tiếp theo (sau khi trả lời) |
-| | `S` | Đọc to từ |
-| Learn (tự luận) | `Enter` | Kiểm tra: hiện đáp án đúng |
-| | `1` / `2` | Tự chọn **sai** / **đúng** (sau khi xem đáp án) |
-| | `Enter` (sau khi xem đáp án) | Chọn theo gợi ý được tô sáng |
-| Tạo bài Test | `Enter` | Tạo bài test |
-| Làm bài Test | `Ctrl` + `Enter` | Nộp bài |
-| Kết quả | `R` | Học lại các từ sai |
-| | `Enter` | Quay lại bộ từ |
+<p>
+  <a href="https://engvocabs.vercel.app">
+    <img src="https://img.shields.io/badge/M%E1%BB%9E%20WEB%20APP-engvocabs.vercel.app-b23a1e?style=for-the-badge&labelColor=1d1913&logo=vercel&logoColor=white" alt="Mở web app engvocabs.vercel.app" />
+  </a>
+  <a href="#sử-dụng--cài-đặt">
+    <img src="https://img.shields.io/badge/C%C3%80I%20%C4%90%E1%BA%B6T-OFFLINE%20PWA-16a34a?style=for-the-badge&labelColor=374151" alt="Cài đặt Offline PWA" />
+  </a>
+  <a href="#phím-tắt">
+    <img src="https://img.shields.io/badge/PH%C3%8DM%20T%E1%BA%AET-XEM%20NHANH-2563eb?style=for-the-badge&labelColor=374151" alt="Xem nhanh phím tắt" />
+  </a>
+</p>
 
-Trong Flashcards / Learn / Test, góc trên bên phải khung làm bài có nút **sáng/tối**, **cài đặt** và **đóng (X)**.
+<p>
+  <img src="https://img.shields.io/badge/100%25%20web%20thu%E1%BA%A7n-HTML%20%C2%B7%20CSS%20%C2%B7%20JS-2f6feb?style=flat-square" alt="Web thuần HTML CSS JS" />
+  <img src="https://img.shields.io/badge/%C4%91%E1%BB%93ng%20b%E1%BB%99-Google%20Drive-ea580c?style=flat-square" alt="Đồng bộ Google Drive" />
+  <img src="https://img.shields.io/badge/ph%C3%A1t%20%C3%A2m-Web%20Speech%20API-7c3aed?style=flat-square" alt="Web Speech API" />
+  <img src="https://img.shields.io/badge/chi%20ph%C3%AD-mi%E1%BB%85n%20ph%C3%AD%20%C2%B7%20kh%C3%B4ng%20qu%E1%BA%A3ng%20c%C3%A1o-16a34a?style=flat-square" alt="Miễn phí không quảng cáo" />
+</p>
 
-### Trên macOS
-Dùng bảng trên, chỉ đổi các phím sau:
+<p>
+  <a href="#tính-năng">Tính năng</a> ·
+  <a href="#demo">Demo</a> ·
+  <a href="#sử-dụng--cài-đặt">Cài đặt</a> ·
+  <a href="#phím-tắt">Phím tắt</a> ·
+  <a href="#tech-stack">Tech Stack</a>
+</p>
 
-| Windows / Linux | macOS |
-|---|---|
-| `Ctrl` | `⌘ Command` (phím `Ctrl` vẫn dùng được) |
-| `Backspace` | `⌫ Delete` |
-| `Enter` | `↩ Return` |
+</div>
 
-Ví dụ: lưu bộ từ là `⌘` + `S`, thêm thẻ mới là `⌘` + `↩`, nộp bài Test là `⌘` + `↩`.
+---
 
-> Khi gõ tiếng Việt (Unikey/Telex/VNI), phím `Enter` dùng để xác nhận từ đang gõ sẽ không bị tính là phím tắt.
+## Tính năng
 
-## Câu tự luận: bạn tự quyết định đúng/sai
-Vì tiếng Việt có dấu nên rất khó gõ khớp hoàn toàn, ứng dụng **không tự chấm** câu tự luận:
-- **Learn:** gõ đáp án rồi bấm `Enter` / **Check** → ứng dụng hiện đáp án đúng → bạn bấm **I was right** (`2`) hoặc **I was wrong** (`1`). Nút nào ứng dụng đoán đúng sẽ được tô sáng (chỉ là gợi ý), nhưng quyết định là của bạn.
-- **Test:** khi nộp bài, ứng dụng chấm tạm; ở trang kết quả mỗi câu tự luận có nút **Right / Wrong** để bạn sửa lại, điểm và danh sách từ sai tự cập nhật theo.
-
-## Định dạng nhập danh sách
-Mỗi dòng một từ:
-```
-accommodation - chỗ ở, nơi ở
-look up: tra cứu
-```
-Hoặc các cột cách nhau bằng Tab (dán từ Excel/Sheets) hay file CSV, theo thứ tự:
-`từ | nghĩa | câu ví dụ | loại từ | phiên âm` (chỉ 2 cột đầu là bắt buộc).
-
-## Dùng chung dữ liệu trên nhiều máy
-Đăng nhập cùng một tài khoản Google trên các máy, dữ liệu sẽ tự đồng bộ qua Google Drive.
-Để chia sẻ một bộ từ cho bạn bè: trong trang bộ từ bấm nút **Share** (danh sách `từ - nghĩa`), người nhận dán vào ô nhập nhanh khi tạo bộ từ mới.
-
-## Hướng dẫn sử dụng & Cài đặt
-
-### Cách 1: Sử dụng và Cài đặt từ Web (Khuyên dùng)
-Truy cập ứng dụng tại: **[Eng-Vocabs Web](https://https://engvocabs.vercel.app)**
-
-**Để cài đặt ứng dụng về máy tính (Dùng vĩnh viễn không cần mạng):**
-1. Mở link web bằng trình duyệt **Google Chrome** hoặc **Microsoft Edge**.
-2. Nhấn vào nút **"Install app"** trên thanh menu trên cùng của ứng dụng.
-3. *(Hoặc)* Nhìn lên góc bên phải của thanh địa chỉ (Address bar) của trình duyệt, bạn sẽ thấy biểu tượng màn hình máy tính có dấu `+` (Install). Nhấn vào đó.
-4. Chọn **Install/Cài đặt**. Ứng dụng sẽ được tạo shortcut ngoài màn hình Desktop. Từ nay, bạn mở nó lên học bình thường kể cả khi ngắt kết nối Wifi.
-
-### Cách 2: Chạy cục bộ trên máy (Mã nguồn tải về)
-Nếu bạn tải mã nguồn gốc `.zip` về máy, bạn nên chạy ứng dụng thông qua script tích hợp sẵn để đăng nhập Google và Service Worker hoạt động đúng:
-- **Trên Windows:** Nháy đúp vào file `start.bat`.
-- **Trên Mac/Linux:** Mở Terminal ở thư mục gốc và chạy `./start.sh`.
-- Trình duyệt sẽ tự động hướng dẫn bạn vào địa chỉ `http://localhost:8765`.
+- **3 chế độ học:** **Flashcards**, **Learn** (trắc nghiệm & tự luận tự đối chiếu đúng/sai) và **Test**, kèm ôn lại riêng các từ chưa thuộc.
+- **Chuỗi ngày học (Streak):** Huy hiệu ngọn lửa đổi màu theo cột mốc ngày học liên tiếp; chuyển xám nếu chưa học trong ngày và mất chuỗi khi bỏ quá 1 ngày.
+- **Sổ tay từ vựng gọn gàng:** Lưu từ kèm nghĩa, loại từ, phiên âm, câu ví dụ; chế độ **Hide** chỉ ẩn nghĩa để luyện đoán qua ví dụ; lọc nhanh bộ đã lưu (**Saved**) và tìm kiếm tức thì.
+- **Nhập nhanh & chia sẻ:** Dán danh sách (`từ - nghĩa`) hoặc nhập file `.txt` / `.csv` / `.tsv` (Excel, Google Sheets, Anki), tự gợi ý nghĩa tiếng Việt khi ô trống.
+- **Đồng bộ & Offline:** Đăng nhập Google để đồng bộ qua Google Drive cá nhân (hoặc dùng chế độ khách không cần đăng nhập), cài đặt PWA để học offline, đọc phát âm bằng *Web Speech API* và hỗ trợ Sáng / Tối.
 
 ## Demo
 
-| Danh sách bộ từ | Flashcards |
-|---|---|
-| ![Trang chủ](img/screenshots/Home.png) | ![Flashcards](img/screenshots/Flashcard.png) |
+| Trang chủ | Flashcards |
+| :---: | :---: |
+| <img src="img/screenshots/Home.png" alt="Trang chủ" width="400" /> | <img src="img/screenshots/Flashcard.png" alt="Flashcards" width="400" /> |
+| **Learn** | **Test** |
+| <img src="img/screenshots/Learn.png" alt="Learn" width="400" /> | <img src="img/screenshots/Test.png" alt="Test" width="400" /> |
 
-| Chế độ Learn | Chế độ Test |
-|---|---|
-| ![Learn](img/screenshots/Learn.png) | ![Test](img/screenshots/Test.png) |
+## Sử dụng & Cài đặt
+
+- **Dùng ngay trên web (khuyên dùng):** Mở **[engvocabs.vercel.app](https://engvocabs.vercel.app)** trên Chrome / Edge / Safari.
+- **Cài thành app offline (PWA):** Nhấn biểu tượng **Install / Cài đặt** trên thanh địa chỉ trình duyệt (hoặc *Add to Home Screen* trên iOS).
+- **Chạy cục bộ từ mã nguồn:** Chạy `start.bat` (Windows) hoặc `./start.sh` (macOS / Linux) rồi mở `http://localhost:8765`.
+
+<details>
+<summary><strong>Định dạng nhập nhanh danh sách từ</strong></summary>
+
+Mỗi dòng một từ (hỗ trợ `-`, `:`, `=` hoặc `,`):
+
+```text
+accommodation - chỗ ở, nơi ở
+look up: tra cứu
+```
+
+Hoặc dán từ Excel / Google Sheets / file CSV theo thứ tự cột: `từ | nghĩa | câu ví dụ | loại từ | phiên âm` (chỉ 2 cột đầu là bắt buộc).
+
+</details>
+
+## Phím tắt
+
+Phím tắt không chạy khi đang gõ trong ô nhập (trừ tổ hợp `Ctrl` / `⌘`). Nhấn `Esc` để thoát ô nhập hoặc quay lại.
+
+<details>
+<summary><strong>Xem bảng phím tắt đầy đủ (Windows / Linux / macOS)</strong></summary>
+
+| Màn hình | Phím | Tác dụng |
+|---|---|---|
+| **Mọi nơi** | `D` / `Esc` | Đổi Sáng/Tối · Đóng hộp thoại / quay lại |
+| **Trang chủ** | `/` · `N` | Tìm bộ từ · Tạo bộ từ mới |
+| **Trang bộ từ** | `Space` · `←`/`→` · `S` | Lật thẻ xem trước · Chuyển thẻ · Đọc to |
+| | `F` / `L` / `T` · `E` | Mở Flashcards / Learn / Test · Sửa bộ từ |
+| **Sửa bộ từ** | `Enter` | Term → Definition · Dùng nghĩa gợi ý |
+| | `Ctrl + Enter` · `Ctrl + S` | Thêm thẻ mới · Lưu bộ từ |
+| **Flashcards** | `Space` / `↑` / `↓` | Lật thẻ |
+| | `←`/`1` · `→`/`2` · `Z` | Chưa thuộc · Đã thuộc · Hoàn tác |
+| | `S` · `O` | Đọc to · Mở tuỳ chọn |
+| **Learn** | `1`–`9` · `?` · `Enter`/`Space` | Chọn đáp án · Không biết · Câu tiếp |
+| | `Enter` → `1` / `2` | Tự luận: xem đáp án → chọn sai / đúng |
+| **Test & Kết quả** | `Enter` · `Ctrl + Enter` · `R` | Tạo bài · Nộp bài · Học lại từ sai |
+
+> **macOS:** dùng `⌘` thay cho `Ctrl`, `⌫` thay cho `Backspace`, `↩` thay cho `Enter`.
+
+</details>
 
 ## Tech Stack
-- Frontend: HTML5, CSS3, Vanilla JavaScript.
-- Offline Core: Service Worker (PWA Manifest).
-- Browser APIs: Web Speech API, Google Identity Services + Google Drive API (appDataFolder).
+
+- **Web thuần:** HTML5, CSS3 (CSS Variables, Flexbox, Grid), Vanilla JavaScript, font cục bộ `.woff2` (`Lora`, `Be Vietnam Pro`, `Patrick Hand`).
+- **Offline & Lưu trữ:** PWA (`manifest.json`), Service Worker (`sw.js`), `localStorage` & `sessionStorage`.
+- **APIs miễn phí:** Google Identity Services (OAuth 2.0), Google Drive API v3 (`appDataFolder`), Web Speech API (`speechSynthesis`).
+- **Triển khai:** [Vercel](https://engvocabs.vercel.app).
