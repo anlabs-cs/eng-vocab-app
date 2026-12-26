@@ -119,7 +119,7 @@ function renderLearn(){
           if(opt===q.correct){ cls+=' correct'; mark='<span class="mark ok" aria-hidden="true">✓</span>'; }
           else if(opt===session.selected){ cls+=' wrong'; mark='<span class="mark bad" aria-hidden="true">✗</span>'; }
         }
-        return `<button class="${cls}" ${session.answered?'disabled':''} title="Choose option (${i+1})" onclick="learnAnswer(${jsArg(opt)})">
+        return `<button class="${cls}" ${session.answered?'disabled':''} onclick="learnAnswer(${jsArg(opt)})">
           <span class="idx">${i+1}</span><span class="choice-text">${escapeHtml(opt||'(empty)')}</span>${mark}
         </button>`;
       }).join('')}
@@ -129,7 +129,7 @@ function renderLearn(){
       <input type="text" class="written-input${judged ? (session.wasCorrect ? ' correct' : ' wrong') : ''}" id="writtenInput" placeholder="${q.answerWithTerm?'Type the term...':'Type the definition...'}" value="${escapeAttr(session.answered ? (session.selected||'') : '')}" ${session.answered?'readonly':''}
         onkeydown="if(event.key==='Enter' && !event.isComposing && event.keyCode!==229){ event.preventDefault(); if(!session.answered){ learnSubmitWritten(); } }">
       <div style="margin-top:14px; text-align:right;">
-        ${!session.answered ? `<button class="btn-primary" title="Check answer (Enter)" onclick="learnSubmitWritten()">Check</button>` : ''}
+        ${!session.answered ? `<button class="btn-primary" onclick="learnSubmitWritten()">Check</button>` : ''}
       </div>
       ${judging ? learnJudgeBoxHtml(q) : ''}
     `;
@@ -167,10 +167,10 @@ function renderLearn(){
           </div>
 
           <div class="learn-footer">
-            <button class="link-btn" title="Don't know (?)" onclick="learnDontKnow()" ${session.answered?'disabled':''}>Don't know?</button>
-            ${judged ? `<button class="btn-primary" title="Continue (Enter / Space)" onclick="learnNext()">Continue <img src="img/icon/arrow-right.png" class="theme-icon"></button>` : ''}
+            <button class="link-btn" title="Don't know (Ctrl + ?)" onclick="learnDontKnow()" ${session.answered?'disabled':''}>Don't know?</button>
+            ${judged ? `<button class="btn-primary" onclick="learnNext()">Continue <img src="img/icon/arrow-right.png" class="theme-icon"></button>` : ''}
           </div>
-          <div class="kbd-hint"><img src="img/icon/keyboard.png" class="theme-icon"> ${judging ? `<kbd>1</kbd> wrong · <kbd>2</kbd> right · <kbd>Enter</kbd> use the highlighted choice` : `${q.options ? `<kbd>1</kbd>–<kbd>${q.options.length}</kbd> choose · <kbd>?</kbd> don't know · ` : ''}<kbd>Enter</kbd> ${q.options ? 'continue' : 'check / continue'}`}</div>
+          <div class="kbd-hint"><img src="img/icon/keyboard.png" class="theme-icon"> ${judging ? `<kbd>1</kbd> wrong · <kbd>2</kbd> right · <kbd>Enter</kbd> use the highlighted choice` : `${q.options ? `<kbd>1</kbd>–<kbd>${q.options.length}</kbd> choose · ` : ''}<kbd>Enter</kbd> ${q.options ? 'continue' : 'check / continue'}`}</div>
         </div>
       </div>
      </div>
@@ -200,8 +200,8 @@ function learnJudgeBoxHtml(q){
       ${q.term.example ? `<div class="feedback-example">“${escapeHtml(q.term.example)}”</div>` : ''}
       <div class="judge-q">Was your answer right? You decide.</div>
       <div class="judge-actions">
-        <button class="judge-btn bad${suggested?'':' suggested'}" title="Mark wrong (1)" onclick="learnJudge(false)">✗ I was wrong <kbd>1</kbd></button>
-        <button class="judge-btn ok${suggested?' suggested':''}" title="Mark right (2)" onclick="learnJudge(true)">✓ I was right <kbd>2</kbd></button>
+        <button class="judge-btn bad${suggested?'':' suggested'}" onclick="learnJudge(false)">✗ I was wrong <kbd>1</kbd></button>
+        <button class="judge-btn ok${suggested?' suggested':''}" onclick="learnJudge(true)">✓ I was right <kbd>2</kbd></button>
       </div>
     </div>
   `;

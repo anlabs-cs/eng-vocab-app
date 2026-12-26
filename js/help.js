@@ -37,7 +37,7 @@ const HELP_SHORTCUTS = [
   ]],
   ['Learn', [
     ['1–9', 'Chọn đáp án (trắc nghiệm)'],
-    ['?', 'Không biết'],
+    ['Ctrl + ?', 'Không biết'],
     ['Enter / Space', 'Câu tiếp theo (sau khi trả lời)'],
     ['Enter', 'Tự luận: kiểm tra, hiện đáp án đúng'],
     ['1 / 2', 'Tự luận: tự chọn sai / đúng'],

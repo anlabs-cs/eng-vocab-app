@@ -106,7 +106,6 @@ function renderDetail(){
             <span onclick="event.stopPropagation(); speak(${jsArg(previewFlipped?(s.terms[previewIndex].definition||''):s.terms[previewIndex].term)}, ${previewFlipped?'null':"'en-US'"})" title="Read aloud (S)"><img src="img/icon/volume-2.png" class="theme-icon"></span>
           </div>
           <div class="preview-face ${previewFlipped?'def':''}" title="Flip card (Space)" onclick="togglePreviewFlip()">${previewFlipped ? backFaceHtml(pt, '(no definition)') : frontFaceHtml(pt, 'previewFaceMeta')}</div>
-          <div class="preview-footer"><kbd>Space</kbd></div>
           <div class="preview-nav">
             <button class="fc-nav" title="Previous (←)" onclick="previewPrev()"><img src="img/icon/chevron-left.png" class="theme-icon"></button>
             <span class="preview-count">${previewIndex+1} / ${s.terms.length}</span>
@@ -311,7 +310,7 @@ function termRowHtml(t){
   return `
     <div class="term-row">
       <div class="t">
-        <div>${escapeHtml(t.term)} ${t.mastered?'<span class="mastered-tag">✓ Know</span>':''}${mistakeTag ? ' ' + mistakeTag : ''}</div>
+        <div>${escapeHtml(t.term)} ${t.mastered?'<span class="mastered-tag" title="Known">✓</span>':''}${mistakeTag ? ' ' + mistakeTag : ''}</div>
         ${(t.pos || t.phonetic || (typeof isSingleWord === 'function' && isSingleWord(t.term)))
           ? `<div class="t-meta${(t.pos || t.phonetic) ? '' : ' hidden'}" id="termMeta_${t.id}">${t.pos?`<span class="pos-tag">${escapeHtml(t.pos)}</span>`:''} ${t.phonetic?`<span class="phonetic">${escapeHtml(t.phonetic)}</span>`:''}</div>`
           : ''}

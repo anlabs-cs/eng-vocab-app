@@ -114,7 +114,7 @@ Phím tắt không chạy khi đang gõ trong ô nhập (trừ tổ hợp `Ctrl`
 | **Flashcards** | `Space` / `↑` / `↓` | Lật thẻ |
 | | `←`/`1` · `→`/`2` · `Z` | Chưa thuộc · Đã thuộc · Hoàn tác |
 | | `S` · `O` | Đọc to · Mở tuỳ chọn |
-| **Learn** | `1`–`9` · `?` · `Enter`/`Space` | Chọn đáp án · Không biết · Câu tiếp |
+| **Learn** | `1`–`9` · `Ctrl + ?` · `Enter`/`Space` | Chọn đáp án · Không biết · Câu tiếp |
 | | `Enter` → `1` / `2` | Tự luận: xem đáp án → chọn sai / đúng |
 | **Test & Kết quả** | `Enter` · `Ctrl + Enter` · `R` | Tạo bài · Nộp bài · Học lại từ sai |
 

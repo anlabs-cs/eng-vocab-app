@@ -20,6 +20,7 @@ document.addEventListener('keydown', (e)=>{
     if(view==='editor' && key==='s'){ e.preventDefault(); saveEditor(); }
     else if(view==='editor' && key==='Enter' && !e.isComposing){ e.preventDefault(); addRowShortcut(); }
     else if(view==='test' && key==='Enter'){ e.preventDefault(); submitTest(); }
+    else if(view==='learn' && session.currentQ && !session.settingsOpen && !session.answered && (e.code==='Slash' || key==='/' || key==='?')){ e.preventDefault(); learnDontKnow(); }
     return;
   }
   if(e.altKey) return;
@@ -111,7 +112,6 @@ document.addEventListener('keydown', (e)=>{
       if(opt !== undefined){ e.preventDefault(); learnAnswer(opt); }
     }
     else if(session.answered && (key==='Enter' || e.code==='Space')){ e.preventDefault(); learnNext(); }
-    else if(!session.answered && key==='?'){ learnDontKnow(); }
     else if(key==='s'){ speak(q.term.term, 'en-US'); }
   }
   else if(view==='test-setup'){
