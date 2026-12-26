@@ -2,6 +2,7 @@
    DATA LAYER
 ========================================================= */
 const STORAGE_KEY = 'vocabapp_sets_v1';
+const MISTAKES_SET_ID = '__mistakes__';
 
 /* Terms may carry pos / phonetic / example and spaced-repetition fields
    (box, due, lastReviewed). migrateSets() upgrades older data and repairs
@@ -28,6 +29,17 @@ function migrateSets(sets){
         for(const k of ['pos','phonetic','example']){
           if(term[k] == null || term[k] === '') delete term[k];
           else term[k] = String(term[k]);
+        }
+        const wc = Math.floor(Number(term.wrongCount) || 0);
+        if(wc > 0){
+          term.wrongCount = wc;
+          term.mistakeFixStreak = Math.max(0, Math.floor(Number(term.mistakeFixStreak) || 0));
+          const lwa = Number(term.lastWrongAt);
+          if(lwa > 0) term.lastWrongAt = lwa; else delete term.lastWrongAt;
+        } else {
+          delete term.wrongCount;
+          delete term.mistakeFixStreak;
+          delete term.lastWrongAt;
         }
         return term;
       });
@@ -197,12 +209,18 @@ let session = {}; // transient state for study modes
 
 const root = document.getElementById('app');
 
-function getSet(id){ return SETS.find(s=>s.id===id); }
+function getSet(id){
+  if(id === MISTAKES_SET_ID && typeof buildMistakesVirtualSet === 'function'){
+    return buildMistakesVirtualSet();
+  }
+  return SETS.find(s=>s.id===id);
+}
 
 // which .html file each view lives on
 const PAGE_FOR_VIEW = {
   'home': 'index.html',
   'detail': 'detail.html',
+  'mistakes': 'detail.html',
   'editor': 'detail.html',
   'flashcards': 'detail.html',
   'learn': 'detail.html',

@@ -39,21 +39,20 @@ function buildLearnQuestion(s, termId){
     ? Math.random() < 0.5
     : settings.answerWith === 'term';
   const field = answerWithTerm ? 'term' : 'definition';
-  const pool = s.terms.filter(t=>t.id!==termId);
+  const pool = distractorPoolFor(s, termId, field);
   const wrongCount = Math.min(3, pool.length);
   const wrongs = shuffle(pool).slice(0, wrongCount).map(t=>t[field]);
   const options = shuffle([term[field], ...wrongs]);
   // Decide question type based on settings, falling back sensibly if only one type enabled
   let useChoice;
   if(settings.multipleChoice && settings.written){
-    useChoice = s.terms.length > 3 ? Math.random() < 0.5 : true;
-    if(s.terms.length <= 3) useChoice = false; // not enough distractors, prefer written
+    useChoice = pool.length >= 3 ? Math.random() < 0.5 : false; // not enough distractors, prefer written
   } else if(settings.multipleChoice){
     useChoice = true;
   } else {
     useChoice = false;
   }
-  if(useChoice && s.terms.length <= 3) useChoice = false;
+  if(useChoice && pool.length < 3) useChoice = false;
   return { term, options: useChoice ? options : null, correct: term[field], answerWithTerm };
 }
 
@@ -72,6 +71,7 @@ function learnBuildQueue(s, settings){
 function renderLearn(){
   const s = getSet(currentSetId);
   if(!s){ go('home'); return; }
+  if(s.terms.length === 0){ go('detail'); return; }
   if(!session.settings){
     session.settings = defaultLearnSettings();
   }
@@ -87,7 +87,7 @@ function renderLearn(){
   session.queue = session.queue.filter(id=>s.terms.some(t=>t.id===id)); // drop deleted terms
   if(session.queue.length===0){
     recordStudyActivity();
-    go('results', {mode:'learn', correct:session.correctCount, total:session.totalAnswered, retryIds:session.missedIds || []});
+    go('results', {mode:'learn', correct:session.correctCount, total:session.totalAnswered, retryIds:session.missedIds || [], onlyIds:session.onlyIds, reviewLabel:session.reviewLabel});
     return;
   }
   const termId = session.queue[0];
@@ -140,7 +140,7 @@ function renderLearn(){
      <div class="study-sheet">
       <div class="study-top">
         <div class="left">${escapeHtml(session.reviewLabel || 'Learn')}</div>
-        <div class="center"><span>${doneCount} / ${session.roundTotal}</span><span class="setname">${escapeHtml(s.title)}</span></div>
+        <div class="center"><span>${doneCount} / ${session.roundTotal}</span><span class="setname">${escapeHtml(s.title)}${session.reviewLabel && !s.isVirtualMistakes ? ' · ' + escapeHtml(session.reviewLabel) : ''}</span></div>
         <div class="right">
           ${studyThemeBtnHtml()}
           <button class="icon-btn" title="Settings" onclick="learnOpenSettings()"><img src="img/icon/settings.png" class="theme-icon"></button>

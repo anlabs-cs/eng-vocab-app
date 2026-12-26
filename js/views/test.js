@@ -1,11 +1,24 @@
 /* =========================================================
    TEST MODE
 ========================================================= */
+function testBaseTerms(s){
+  if(!s || !Array.isArray(s.terms)) return [];
+  if(Array.isArray(session.onlyIds)){
+    const only = new Set(session.onlyIds);
+    const picked = s.terms.filter(t => only.has(t.id));
+    if(picked.length) return picked;
+  }
+  return s.terms;
+}
+
 function renderTestSetup(){
   const s = getSet(currentSetId);
   if(!s){ go('home'); return; }
-  const starredCount = s.terms.filter(t=>t.starred).length;
-  const max = s.terms.length;
+  if(s.terms.length === 0){ go('detail'); return; }
+  const isFiltered = Array.isArray(session.onlyIds) || !!s.isVirtualMistakes;
+  const base = testBaseTerms(s);
+  const starredCount = base.filter(t=>t.starred).length;
+  const max = base.length;
   if(!session.testConfig){
     session.testConfig = {
       count: Math.min(20, max),
@@ -19,6 +32,7 @@ function renderTestSetup(){
     };
   }
   const cfg = session.testConfig;
+  if(isFiltered) cfg.starredOnly = false;
   const poolSize = cfg.starredOnly ? starredCount : max;
 
   root.innerHTML = `
@@ -26,16 +40,19 @@ function renderTestSetup(){
       <div class="modal" style="position:relative;">
         <button class="modal-close" onclick="go('detail')"><img src="img/icon/x.png" class="theme-icon"></button>
         <h2>Options</h2>
+        ${isFiltered ? `<p class="modal-hint" style="margin:-6px 0 12px;">Practicing <strong>${base.length}</strong> missed term${base.length===1?'':'s'}.</p>` : ''}
 
         <div class="modal-row">
           <span>Questions <span style="color:var(--ink-3); font-weight:400;">(max ${poolSize||1})</span></span>
           <input type="number" class="num-input" id="qCount" min="1" max="${poolSize||1}" value="${Math.min(cfg.count, poolSize||1)}">
         </div>
 
-        <div class="modal-row">
-          <span>Study only starred terms</span>
-          <button class="switch ${cfg.starredOnly?'on':''}" onclick="toggleTestOpt('starredOnly', this)"><span class="knob"></span></button>
-        </div>
+        ${isFiltered ? '' : `
+          <div class="modal-row">
+            <span>Study only starred terms</span>
+            <button class="switch ${cfg.starredOnly?'on':''}" onclick="toggleTestOpt('starredOnly', this)"><span class="knob"></span></button>
+          </div>
+        `}
 
         <hr class="modal-sep">
 
@@ -125,7 +142,8 @@ function toggleTestOpt(key, btn){
 function startTest(){
   const s = getSet(currentSetId);
   const cfg = session.testConfig;
-  const basePool = cfg.starredOnly ? s.terms.filter(t=>t.starred) : s.terms;
+  const base = testBaseTerms(s);
+  const basePool = cfg.starredOnly ? base.filter(t=>t.starred) : base;
   if(basePool.length === 0){
     alert('No starred terms found. Turn off "Study only starred terms" or star some terms first.');
     return;
@@ -167,18 +185,19 @@ function buildTestQuestion(type, term, s, cfg){
     : cfg.answerWith === 'term';
   if(type==='tf'){
     const isTrue = Math.random() < 0.5;
+    const field = answerWithTerm ? 'term' : 'definition';
     let shownDef = answerWithTerm ? term.term : term.definition;
     if(!isTrue){
-      const others = s.terms.filter(t=>t.id!==term.id);
-      if(others.length>0) shownDef = answerWithTerm ? others[Math.floor(Math.random()*others.length)].term : others[Math.floor(Math.random()*others.length)].definition;
+      const others = distractorPoolFor(s, term.id, field);
+      if(others.length>0) shownDef = others[Math.floor(Math.random()*others.length)][field];
       else shownDef = shownDef + ' (other)';
     }
     return { type:'tf', term, shownDef, correctAnswer: isTrue, userAnswer:null, answerWithTerm };
   } else if(type==='written'){
     return { type:'written', term, userAnswer:'', answerWithTerm };
   } else {
-    const pool = s.terms.filter(t=>t.id!==term.id);
     const field = answerWithTerm ? 'term' : 'definition';
+    const pool = distractorPoolFor(s, term.id, field);
     const wrongs = shuffle(pool).slice(0, Math.min(3,pool.length)).map(t=>t[field]);
     const options = shuffle([term[field], ...wrongs]);
     return { type:'mc', term, options, userAnswer:null, answerWithTerm };
@@ -234,7 +253,7 @@ function renderTest(){
      <div class="study-sheet">
       <div class="study-top">
         <div class="left">Test</div>
-        <div class="center"><span class="setname">${escapeHtml(s.title)}</span></div>
+        <div class="center"><span class="setname">${escapeHtml(s.title)}${session.reviewLabel && !s.isVirtualMistakes ? ' · ' + escapeHtml(session.reviewLabel) : ''}</span></div>
         <div class="right">${studyThemeBtnHtml()}<button class="icon-btn" title="Close" onclick="go('detail')"><img src="img/icon/x.png" class="theme-icon"></button></div>
       </div>
       <div class="study-body">
@@ -376,5 +395,5 @@ function submitTest(){
     if(q.type==='written') q.prevSnap = prevSnap; // lets a changed verdict undo this update
   });
   recordStudyActivity();
-  go('results', {mode:'test', correct, total:totalGraded, questions:qs, retryIds:[...wrongIds]});
+  go('results', {mode:'test', correct, total:totalGraded, questions:qs, retryIds:[...wrongIds], onlyIds:session.onlyIds, reviewLabel:session.reviewLabel});
 }

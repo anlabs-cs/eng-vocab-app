@@ -73,31 +73,217 @@ function srsSchedule(t, correct){
   t.lastReviewed = today;
 }
 
-function termSnapshot(t){
-  return { mastered: t.mastered, box: t.box, due: t.due, lastReviewed: t.lastReviewed };
+const MISTAKE_FIX_TARGET = 2;
+
+function isActiveMistake(t){
+  return (Number(t && t.wrongCount) || 0) > 0 && (Number(t.mistakeFixStreak) || 0) < MISTAKE_FIX_TARGET;
+}
+function isResolvedMistake(t){
+  return (Number(t && t.wrongCount) || 0) > 0 && (Number(t.mistakeFixStreak) || 0) >= MISTAKE_FIX_TARGET;
+}
+function compareMistakeTerms(a, b){
+  const diff = (Number(b && b.wrongCount) || 0) - (Number(a && a.wrongCount) || 0);
+  if(diff !== 0) return diff;
+  return (Number(b && b.lastWrongAt) || 0) - (Number(a && a.lastWrongAt) || 0);
+}
+function setActiveMistakes(s){
+  return (s && Array.isArray(s.terms) ? s.terms.filter(isActiveMistake) : []).sort(compareMistakeTerms);
+}
+function setResolvedMistakes(s){
+  return (s && Array.isArray(s.terms) ? s.terms.filter(isResolvedMistake) : []).sort(compareMistakeTerms);
+}
+function allActiveMistakes(){
+  const out = [];
+  SETS.forEach(s => {
+    const title = (s.title && s.title.trim()) || '(Untitled)';
+    (s.terms || []).forEach(t => {
+      if(isActiveMistake(t)) out.push({ setId: s.id, setTitle: title, term: t });
+    });
+  });
+  return out.sort((a, b) => compareMistakeTerms(a.term, b.term));
+}
+function allResolvedMistakes(){
+  const out = [];
+  SETS.forEach(s => {
+    const title = (s.title && s.title.trim()) || '(Untitled)';
+    (s.terms || []).forEach(t => {
+      if(isResolvedMistake(t)) out.push({ setId: s.id, setTitle: title, term: t });
+    });
+  });
+  return out.sort((a, b) => compareMistakeTerms(a.term, b.term));
+}
+function findTermOwner(termId, preferredSetId){
+  if(preferredSetId && preferredSetId !== MISTAKES_SET_ID){
+    const s = SETS.find(x => x.id === preferredSetId);
+    const t = s && s.terms.find(x => x.id === termId);
+    if(t) return { set: s, term: t };
+  }
+  for(let i = 0; i < SETS.length; i++){
+    const s = SETS[i];
+    const t = s.terms && s.terms.find(x => x.id === termId);
+    if(t) return { set: s, term: t };
+  }
+  return null;
+}
+function buildMistakesVirtualSet(){
+  const active = allActiveMistakes();
+  const terms = active.map(e => Object.assign({}, e.term, {
+    _sourceSetId: e.setId,
+    _sourceSetTitle: e.setTitle
+  }));
+  const seen = new Set(terms.map(t => t.id));
+  // Keep terms already referenced by an active study session/results view
+  // even if they get auto-resolved (mistakeFixStreak === 2) mid-session.
+  const sess = (typeof session !== 'undefined' && session) ? session : null;
+  if(sess){
+    const extraIds = [];
+    const pushArr = arr => { if(Array.isArray(arr)) arr.forEach(id => { if(id != null) extraIds.push(id); }); };
+    pushArr(sess.order);
+    pushArr(sess.queue);
+    pushArr(sess.onlyIds);
+    pushArr(sess.retryIds);
+    pushArr(sess.missedIds);
+    if(Array.isArray(sess.history)) sess.history.forEach(h => { if(h && h.termId != null) extraIds.push(h.termId); });
+    if(Array.isArray(sess.testQuestions)){
+      sess.testQuestions.forEach(q => {
+        if(!q) return;
+        if(q.term && q.term.id != null) extraIds.push(q.term.id);
+        if(Array.isArray(q.terms)) q.terms.forEach(t => { if(t && t.id != null) extraIds.push(t.id); });
+      });
+    }
+    extraIds.forEach(id => {
+      if(seen.has(id)) return;
+      const owner = findTermOwner(id);
+      if(!owner) return;
+      seen.add(id);
+      terms.push(Object.assign({}, owner.term, {
+        _sourceSetId: owner.set.id,
+        _sourceSetTitle: (owner.set.title && owner.set.title.trim()) || '(Untitled)'
+      }));
+    });
+  }
+  return { id: MISTAKES_SET_ID, isVirtualMistakes: true, title: 'Mistakes', terms };
+}
+function distractorPoolFor(s, termId, field){
+  const target = s && s.terms ? s.terms.find(t => t.id === termId) : null;
+  const base = (s && s.terms ? s.terms : []).filter(t => t.id !== termId);
+  if(!s || !s.isVirtualMistakes || base.length >= 3) return base;
+  const pool = base.slice();
+  const seenIds = new Set([termId, ...pool.map(t => t.id)]);
+  const seenVals = new Set();
+  const normVal = v => String(v == null ? '' : v).trim().toLowerCase();
+  if(field && target){
+    const tv = normVal(target[field]);
+    if(tv) seenVals.add(tv);
+    pool.forEach(t => {
+      const v = normVal(t[field]);
+      if(v) seenVals.add(v);
+    });
+  }
+  const sourceSetId = target && target._sourceSetId;
+  const orderedSets = sourceSetId
+    ? [...SETS.filter(x => x.id === sourceSetId), ...SETS.filter(x => x.id !== sourceSetId)]
+    : SETS;
+  const candidates = [];
+  orderedSets.forEach(st => {
+    const sameSet = !!(sourceSetId && st.id === sourceSetId);
+    (st.terms || []).forEach(t => {
+      if(seenIds.has(t.id)) return;
+      if(field){
+        const v = normVal(t[field]);
+        if(!v || seenVals.has(v)) return;
+      }
+      candidates.push({ term: t, sameSet });
+    });
+  });
+  const same = shuffle(candidates.filter(c => c.sameSet).map(c => c.term));
+  const other = shuffle(candidates.filter(c => !c.sameSet).map(c => c.term));
+  const combined = [...same, ...other];
+  for(let i = 0; i < combined.length && pool.length < 3; i++){
+    const t = combined[i];
+    if(seenIds.has(t.id)) continue;
+    if(field){
+      const v = normVal(t[field]);
+      if(!v || seenVals.has(v)) continue;
+      seenVals.add(v);
+    }
+    seenIds.add(t.id);
+    pool.push(t);
+  }
+  return pool;
 }
 
-/* Record one answer for a term: updates "Know" flag + SRS schedule.
-   Returns the term's previous state so callers (flashcard Undo) can restore it. */
+function termSnapshot(t){
+  return {
+    mastered: t.mastered,
+    box: t.box,
+    due: t.due,
+    lastReviewed: t.lastReviewed,
+    wrongCount: t.wrongCount,
+    mistakeFixStreak: t.mistakeFixStreak,
+    lastWrongAt: t.lastWrongAt
+  };
+}
+
+/* Record one answer for a term: updates "Know" flag, SRS schedule, and mistake tracking.
+   Returns the term's previous state so callers (flashcard Undo, verdict switch) can restore it. */
 function setTermMastery(setId, termId, mastered){
-  const s = getSet(setId);
-  if(!s) return null;
-  const t = s.terms.find(x=>x.id===termId);
-  if(!t) return null;
+  const owner = findTermOwner(termId, setId);
+  if(!owner) return null;
+  const t = owner.term;
   const prev = termSnapshot(t);
   t.mastered = !!mastered;
   srsSchedule(t, !!mastered);
+  if(!mastered){
+    t.wrongCount = (Number(t.wrongCount) || 0) + 1;
+    t.mistakeFixStreak = 0;
+    t.lastWrongAt = Date.now();
+  } else if((Number(t.wrongCount) || 0) > 0){
+    t.mistakeFixStreak = Math.min(MISTAKE_FIX_TARGET, (Number(t.mistakeFixStreak) || 0) + 1);
+  }
   saveSets(SETS);
   return prev;
 }
 function restoreTermState(setId, termId, snap){
-  const s = getSet(setId);
-  const t = s && s.terms.find(x=>x.id===termId);
+  const owner = findTermOwner(termId, setId);
+  const t = owner && owner.term;
   if(!t || !snap) return;
-  for(const k of ['mastered','box','due','lastReviewed']){
+  for(const k of ['mastered','box','due','lastReviewed','wrongCount','mistakeFixStreak','lastWrongAt']){
     if(snap[k] === undefined) delete t[k]; else t[k] = snap[k];
   }
   saveSets(SETS);
+}
+function clearTermMistake(setId, termId){
+  const owner = findTermOwner(termId, setId);
+  if(!owner) return false;
+  const t = owner.term;
+  if(!(Number(t.wrongCount) > 0) && t.mistakeFixStreak === undefined && t.lastWrongAt === undefined) return false;
+  delete t.wrongCount;
+  delete t.mistakeFixStreak;
+  delete t.lastWrongAt;
+  saveSets(SETS);
+  return true;
+}
+function clearMistakesScope(setId, scope){
+  const mode = scope || 'all';
+  const targetSets = (!setId || setId === MISTAKES_SET_ID) ? SETS : [SETS.find(s => s.id === setId)].filter(Boolean);
+  let changed = false;
+  targetSets.forEach(s => {
+    (s.terms || []).forEach(t => {
+      const match = mode === 'active'
+        ? isActiveMistake(t)
+        : mode === 'resolved'
+          ? isResolvedMistake(t)
+          : (Number(t.wrongCount) || 0) > 0;
+      if(!match) return;
+      delete t.wrongCount;
+      delete t.mistakeFixStreak;
+      delete t.lastWrongAt;
+      changed = true;
+    });
+  });
+  if(changed) saveSets(SETS);
+  return changed;
 }
 
 function dueTermIds(s){

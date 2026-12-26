@@ -150,14 +150,42 @@ function todayHtml(streak){
     ? (streak.studiedToday ? `${cur}-day streak` : `Study today to keep your ${cur}-day streak`)
     : 'Study today to start a streak';
   const badgeHtml = `<span class="streak-badge ${tier}" title="${title}">${STREAK_FLAME_SVG}<span class="streak-num">${cur}</span></span>${streak.longest > cur ? `<span class="streak-best">best ${streak.longest}</span>` : ''}`;
+  const active = allActiveMistakes();
+  const resolved = allResolvedMistakes();
+  let mistakesHtml = '';
+  if(active.length > 0){
+    const setCount = new Set(active.map(x => x.setId)).size;
+    const preview = active.slice(0, 3).map(x => `${escapeHtml(x.term.term)} (×${x.term.wrongCount})`).join(', ');
+    const more = active.length > 3 ? ` · +${active.length - 3} more` : '';
+    const sub = `${preview}${more}${setCount > 1 ? ` · across ${setCount} sets` : ''}`;
+    mistakesHtml = `
+      <button class="mistakes-home-btn" onclick="openMistakes()">
+        <span class="mistakes-home-main">
+          <span class="mistakes-home-title">Mistakes <span class="mistake-badge">${active.length}</span></span>
+          <span class="mistakes-home-sub">${sub}</span>
+        </span>
+        <span class="mistakes-home-go">Practice →</span>
+      </button>
+    `;
+  } else if(resolved.length > 0){
+    mistakesHtml = `
+      <button class="mistakes-home-link" onclick="openMistakes()">Mistakes · all caught up (${resolved.length} fixed) →</button>
+    `;
+  }
   return `
     <section class="today">
       <div class="today-head">
         <h1 class="today-title">Today</h1>
         <div class="today-streak">${badgeHtml}</div>
       </div>
+      ${mistakesHtml}
     </section>
   `;
+}
+
+function openMistakes(){
+  currentSetId = MISTAKES_SET_ID;
+  go('mistakes');
 }
 
 function setSearchQuery(val){

@@ -7,6 +7,7 @@
 const VIEW_RENDERERS = {
   'home': 'renderHome',
   'detail': 'renderDetail',
+  'mistakes': 'renderMistakes',
   'editor': 'renderEditor',
   'flashcards': 'renderFlashcards',
   'learn': 'renderLearn',

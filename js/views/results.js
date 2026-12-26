@@ -17,7 +17,7 @@ function renderResults(){
       <div class="rstat"><div class="n" style="color:var(--good)">${session.known}</div><div class="l">Known</div></div>
       <div class="rstat"><div class="n" style="color:var(--accent)">${session.total - session.known}</div><div class="l">Still learning</div></div>
     `;
-    retryFn = "go('flashcards')";
+    retryFn = Array.isArray(session.onlyIds) ? "restartFilteredStudy('flashcards')" : "go('flashcards')";
   } else if(session.mode==='learn'){
     const pct = session.total ? Math.round(session.correct/session.total*100) : 0;
     title = 'Learn complete!';
@@ -26,7 +26,7 @@ function renderResults(){
       <div class="rstat"><div class="n" style="color:var(--good)">${session.correct}</div><div class="l">Correct answers</div></div>
       <div class="rstat"><div class="n">${session.total}</div><div class="l">Total questions</div></div>
     `;
-    retryFn = "go('learn')";
+    retryFn = Array.isArray(session.onlyIds) ? "restartFilteredStudy('learn')" : "go('learn')";
   } else {
     const pct = session.total ? Math.round(session.correct/session.total*100) : 0;
     title = pct>=80 ? 'Great job!' : (pct>=50 ? 'Pretty good!' : 'Keep practicing!');
@@ -35,7 +35,7 @@ function renderResults(){
       <div class="rstat"><div class="n" style="color:var(--good)">${session.correct}</div><div class="l">Correct</div></div>
       <div class="rstat"><div class="n" style="color:var(--bad)">${session.total-session.correct}</div><div class="l">Wrong</div></div>
     `;
-    retryFn = "go('test-setup')";
+    retryFn = Array.isArray(session.onlyIds) ? "restartFilteredStudy('test-setup')" : "go('test-setup')";
     const hasWritten = session.questions.some(q=>q.type==='written');
     reviewHtml = `
       <div class="term-list-header"><h3>Answer review</h3></div>
@@ -96,6 +96,10 @@ function renderResults(){
     `;
   }
 
+  const isMistakesSet = currentSetId === MISTAKES_SET_ID;
+  const backLabel = isMistakesSet ? 'Back to mistakes' : 'Back to set';
+  const canStudyAgain = !isMistakesSet || allActiveMistakes().length > 0;
+  const studyAgainFn = retryFn;
   root.innerHTML = `
     ${topNav()}
     <div class="page">
@@ -104,8 +108,8 @@ function renderResults(){
         <div class="results-score">${scoreLine}</div>
         <div class="results-stats">${stats}</div>
         <div class="results-actions">
-          <button class="btn-ghost" onclick="go('detail')">Back to set</button>
-          <button class="${retryCount ? 'btn-ghost' : 'btn-primary'}" onclick="${retryFn}">Study again</button>
+          <button class="${!canStudyAgain && !retryCount ? 'btn-primary' : 'btn-ghost'}" onclick="go('detail')">${backLabel}</button>
+          ${canStudyAgain ? `<button class="${retryCount ? 'btn-ghost' : 'btn-primary'}" onclick="${studyAgainFn}">Study again</button>` : ''}
           ${retryCount ? `<button class="btn-primary retry-missed-btn" onclick="retryMissed()">${retryLabel}</button>` : ''}
         </div>
       </div>
@@ -119,8 +123,13 @@ function renderResults(){
 function retryMissed(){
   const ids = session.retryIds || [];
   if(!ids.length) return;
-  if(session.mode === 'flashcards') go('flashcards', {onlyIds: ids});
-  else go('learn', {onlyIds: ids, reviewLabel: 'Missed terms'});
+  const label = session.reviewLabel || (currentSetId === MISTAKES_SET_ID ? 'Mistakes' : 'Missed terms');
+  if(session.mode === 'flashcards') go('flashcards', {onlyIds: ids, reviewLabel: label});
+  else go('learn', {onlyIds: ids, reviewLabel: label});
+}
+
+function restartFilteredStudy(mode){
+  go(mode, { onlyIds: session.onlyIds, reviewLabel: session.reviewLabel });
 }
 
 /* Test: the learner's own verdict on a written answer. Undoes the learning

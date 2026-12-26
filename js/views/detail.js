@@ -10,6 +10,8 @@ let editingTermId = null;
 let previewIndex = 0;
 let previewFlipped = false;
 let previewSetId = null;
+let detailTermFilter = 'all'; // 'all' | 'missed' | 'fixed'
+let detailFilterSetId = null;
 
 function loadHideState(){
   if(hideStateSetId === currentSetId) return;
@@ -29,15 +31,35 @@ function saveHideState(){
 }
 
 function renderDetail(){
+  if(currentSetId === MISTAKES_SET_ID){
+    view = 'mistakes';
+    if(typeof renderMistakes === 'function') return renderMistakes();
+  }
   const s = getSet(currentSetId);
   if(!s){ go('home'); return; }
+  loadHideState();
   if(previewSetId !== s.id){
     previewSetId = s.id;
     previewIndex = 0;
     previewFlipped = false;
   }
+  if(detailFilterSetId !== s.id){
+    detailFilterSetId = s.id;
+    detailTermFilter = 'all';
+  }
+  if(previewIndex >= s.terms.length) previewIndex = Math.max(0, s.terms.length - 1);
   const ms = setMasteryStats(s);
   const pt = s.terms[previewIndex];
+  const activeMistakes = setActiveMistakes(s);
+  const resolvedMistakes = setResolvedMistakes(s);
+  if(detailTermFilter === 'fixed' && resolvedMistakes.length === 0) detailTermFilter = 'all';
+  if(detailTermFilter === 'missed' && activeMistakes.length === 0 && resolvedMistakes.length === 0) detailTermFilter = 'all';
+  const showFilters = activeMistakes.length > 0 || resolvedMistakes.length > 0;
+  const shownTerms = detailTermFilter === 'missed'
+    ? activeMistakes
+    : detailTermFilter === 'fixed'
+      ? resolvedMistakes
+      : s.terms;
 
   root.innerHTML = `
     ${topNav()}
@@ -96,16 +118,54 @@ function renderDetail(){
           <div class="mode-tab" onclick="go('learn')">Learn</div>
           <div class="mode-tab" onclick="go('test-setup')">Test</div>
         </div>
+        ${activeMistakes.length > 0 ? `
+          <div class="mistake-bar">
+            <div class="mistake-bar-label"><strong>${activeMistakes.length}</strong> missed term${activeMistakes.length===1?'':'s'} in this set</div>
+            <div class="mistake-bar-actions">
+              <button class="btn-ghost" onclick="startSetMistakes('flashcards')">Flashcards</button>
+              <button class="btn-ghost" onclick="startSetMistakes('learn')">Learn</button>
+              <button class="btn-ghost" onclick="startSetMistakes('test-setup')">Test</button>
+            </div>
+          </div>
+        ` : ''}
         <div class="term-section">
           <div class="term-list-header sticky-bar">
-            <h3>Vocab (${s.terms.length})</h3>
+            ${showFilters ? `
+              <div class="term-filter-tabs">
+                <button class="term-filter-tab ${detailTermFilter==='all'?'active':''}" onclick="setDetailTermFilter('all')">All (${s.terms.length})</button>
+                <button class="term-filter-tab ${detailTermFilter==='missed'?'active':''}" onclick="setDetailTermFilter('missed')">Missed (${activeMistakes.length})</button>
+                ${resolvedMistakes.length > 0 ? `<button class="term-filter-tab ${detailTermFilter==='fixed'?'active':''}" onclick="setDetailTermFilter('fixed')">Fixed (${resolvedMistakes.length})</button>` : ''}
+              </div>
+            ` : `<h3>Vocab (${s.terms.length})</h3>`}
             <button class="btn-ghost" onclick="toggleHideDefinitions()">${hideDefinitions?'Show':'Hide'}</button>
           </div>
-          <div class="ruled">${s.terms.map(t=>termRowHtml(t)).join('')}</div>
+          ${shownTerms.length > 0
+            ? `<div class="ruled">${shownTerms.map(t=>termRowHtml(t)).join('')}</div>`
+            : `<div class="empty-state"><div class="big">No missed terms left</div><div>Answer a term wrong in any study mode to track it here.</div></div>`}
         </div>
       `}
     </div>
   `;
+}
+
+function startSetMistakes(mode){
+  const s = getSet(currentSetId);
+  if(!s) return;
+  const ids = setActiveMistakes(s).map(t => t.id);
+  if(!ids.length) return;
+  go(mode, { onlyIds: ids, reviewLabel: 'Mistakes' });
+}
+
+function setDetailTermFilter(filter){
+  detailTermFilter = filter;
+  renderDetail();
+}
+
+function dismissSetMistake(termId){
+  const y = window.scrollY;
+  clearTermMistake(currentSetId, termId);
+  renderDetail();
+  window.scrollTo(0, y);
 }
 
 function startDueReview(){
@@ -163,7 +223,7 @@ function duplicateSet(id){
     starred: false,
     createdAt: Date.now(),
     lastOpened: Date.now(),
-    terms: s.terms.map(({id, mastered, box, due, lastReviewed, ...rest})=>({...rest, id:uid()}))
+    terms: s.terms.map(({id, mastered, box, due, lastReviewed, wrongCount, mistakeFixStreak, lastWrongAt, ...rest})=>({...rest, id:uid()}))
   };
   SETS.unshift(copy);
   saveSets(SETS);
@@ -229,17 +289,28 @@ function termRowHtml(t){
       </div>
     `;
   }
+  let mistakeTag = '';
+  if(isActiveMistake(t)){
+    const streak = Number(t.mistakeFixStreak) || 0;
+    const tip = `Missed ${t.wrongCount} time${t.wrongCount===1?'':'s'}${streak ? ` · ${streak}/${MISTAKE_FIX_TARGET} right to clear` : ''}`;
+    mistakeTag = `<span class="mistake-badge" title="${tip}">×${t.wrongCount}${streak ? ` · ${streak}/${MISTAKE_FIX_TARGET}` : ''}</span>`;
+  } else if(detailTermFilter === 'fixed' && isResolvedMistake(t)){
+    mistakeTag = `<span class="fixed-badge">✓ Fixed</span> <span class="mistake-badge muted" title="Missed ${t.wrongCount} time${t.wrongCount===1?'':'s'}">×${t.wrongCount}</span>`;
+  }
+  const showDismiss = detailTermFilter !== 'all' && (isActiveMistake(t) || isResolvedMistake(t));
   return `
     <div class="term-row">
       <div class="t">
-        <div>${escapeHtml(t.term)} ${t.mastered?'<span class="mastered-tag">✓ Know</span>':''}</div>
+        <div>${escapeHtml(t.term)} ${t.mastered?'<span class="mastered-tag">✓ Know</span>':''}${mistakeTag ? ' ' + mistakeTag : ''}</div>
         ${t.pos || t.phonetic ? `<div class="t-meta">${t.pos?`<span class="pos-tag">${escapeHtml(t.pos)}</span>`:''} ${t.phonetic?`<span class="phonetic">${escapeHtml(t.phonetic)}</span>`:''}</div>` : ''}
       </div>
       <div class="sep"></div>
       <div class="d-def ${hideDefinitions?'revealable':''} ${hideDefinitions && !revealedIds.has(t.id)?'hidden-def':''}" ${hideDefinitions?`onclick="toggleRevealTerm('${t.id}')" title="Click to show / hide this definition"`:''}><span>${escapeHtml(t.definition)}</span></div>
       <div class="term-row-icons">
         <button class="icon-btn round-btn small" title="Read aloud" onclick="speak(${jsArg(t.term)},'en-US')"><img src="img/icon/volume-2.png" class="theme-icon"></button>
-        <button class="icon-btn round-btn small" title="Edit" onclick="startInlineEdit('${t.id}')"><img src="img/icon/pencil.png" class="theme-icon"></button>
+        ${showDismiss
+          ? `<button class="icon-btn round-btn small" title="Remove from mistakes" onclick="dismissSetMistake('${t.id}')"><img src="img/icon/x.png" class="theme-icon"></button>`
+          : `<button class="icon-btn round-btn small" title="Edit" onclick="startInlineEdit('${t.id}')"><img src="img/icon/pencil.png" class="theme-icon"></button>`}
       </div>
       ${t.example ? `<div class="d-example">“${escapeHtml(t.example)}”</div>` : ''}
     </div>
@@ -292,7 +363,7 @@ function toggleHideDefinitions(){
   hideDefinitions = !hideDefinitions;
   revealedIds.clear();
   saveHideState();
-  renderDetail();
+  render();
 }
 
 function toggleRevealTerm(termId){
@@ -306,6 +377,6 @@ function toggleRevealTerm(termId){
   }
   saveHideState();
   const y = window.scrollY;
-  renderDetail();
+  render();
   window.scrollTo(0, y);
 }

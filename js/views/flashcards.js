@@ -14,6 +14,7 @@ function fcBaseIds(s){
 function renderFlashcards(){
   const s = getSet(currentSetId);
   if(!s){ go('home'); return; }
+  if(s.terms.length === 0){ go('detail'); return; }
   if(!session.order){
     session.shuffleOn = false;
     session.order = fcBaseIds(s);
@@ -32,7 +33,7 @@ function renderFlashcards(){
      <div class="study-sheet">
       <div class="study-top">
         <div class="left">Flashcards</div>
-        <div class="center"><span>${session.idx+1} / ${session.order.length}</span><span class="setname">${escapeHtml(s.title)}</span></div>
+        <div class="center"><span>${session.idx+1} / ${session.order.length}</span><span class="setname">${escapeHtml(s.title)}${session.reviewLabel && !s.isVirtualMistakes ? ' · ' + escapeHtml(session.reviewLabel) : ''}</span></div>
         <div class="right">
           ${studyThemeBtnHtml()}
           <button class="icon-btn" title="Options" onclick="fcOpenOptions()"><img src="img/icon/settings.png" class="theme-icon"></button>
@@ -198,7 +199,7 @@ function fcAdvance(){
     session.idx++; session.flipped = false;
   } else {
     recordStudyActivity();
-    go('results', {mode:'flashcards', known:session.known.size, total:session.order.length, retryIds:[...session.learning]});
+    go('results', {mode:'flashcards', known:session.known.size, total:session.order.length, retryIds:[...session.learning], onlyIds:session.onlyIds, reviewLabel:session.reviewLabel});
     return;
   }
   renderFlashcards();

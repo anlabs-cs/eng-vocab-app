@@ -1,4 +1,4 @@
-const CACHE_NAME = 'engvocab-cache-v19';
+const CACHE_NAME = 'engvocab-cache-v20';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -16,6 +16,7 @@ const PRECACHE_URLS = [
   './js/main.js',
   './js/views/home.js',
   './js/views/detail.js',
+  './js/views/mistakes.js',
   './js/views/editor.js',
   './js/views/flashcards.js',
   './js/views/learn.js',

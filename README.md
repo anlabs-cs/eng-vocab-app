@@ -21,13 +21,13 @@
     <img src="https://img.shields.io/badge/PH%C3%8DM%20T%E1%BA%AET-XEM%20NHANH-2563eb?style=for-the-badge&labelColor=374151" alt="Xem nhanh phím tắt" />
   </a>
 </p>
-
+<!-- 
 <p>
   <img src="https://img.shields.io/badge/100%25%20web%20thu%E1%BA%A7n-HTML%20%C2%B7%20CSS%20%C2%B7%20JS-2f6feb?style=flat-square" alt="Web thuần HTML CSS JS" />
   <img src="https://img.shields.io/badge/%C4%91%E1%BB%93ng%20b%E1%BB%99-Google%20Drive-ea580c?style=flat-square" alt="Đồng bộ Google Drive" />
   <img src="https://img.shields.io/badge/ph%C3%A1t%20%C3%A2m-Web%20Speech%20API-7c3aed?style=flat-square" alt="Web Speech API" />
   <img src="https://img.shields.io/badge/chi%20ph%C3%AD-mi%E1%BB%85n%20ph%C3%AD%20%C2%B7%20kh%C3%B4ng%20qu%E1%BA%A3ng%20c%C3%A1o-16a34a?style=flat-square" alt="Miễn phí không quảng cáo" />
-</p>
+</p> -->
 
 <p>
   <a href="#tính-năng">Tính năng</a> ·
@@ -45,9 +45,29 @@
 
 - **3 chế độ học:** **Flashcards**, **Learn** (trắc nghiệm & tự luận tự đối chiếu đúng/sai) và **Test**, kèm ôn lại riêng các từ chưa thuộc.
 - **Chuỗi ngày học (Streak):** Huy hiệu ngọn lửa đổi màu theo cột mốc ngày học liên tiếp; chuyển xám nếu chưa học trong ngày và mất chuỗi khi bỏ quá 1 ngày.
+- **Sổ từ hay sai (Mistakes):** Tự động ghi lại các từ trả lời sai từ cả 3 chế độ, sắp xếp theo số lần sai nhiều nhất; trả lời đúng liên tiếp 2 lần sẽ tự chuyển sang mục **Fixed** (vẫn cho phép xoá thủ công).
 - **Sổ tay từ vựng gọn gàng:** Lưu từ kèm nghĩa, loại từ, phiên âm, câu ví dụ; chế độ **Hide** chỉ ẩn nghĩa để luyện đoán qua ví dụ; lọc nhanh bộ đã lưu (**Saved**) và tìm kiếm tức thì.
 - **Nhập nhanh & chia sẻ:** Dán danh sách (`từ - nghĩa`) hoặc nhập file `.txt` / `.csv` / `.tsv` (Excel, Google Sheets, Anki), tự gợi ý nghĩa tiếng Việt khi ô trống.
 - **Đồng bộ & Offline:** Đăng nhập Google để đồng bộ qua Google Drive cá nhân (hoặc dùng chế độ khách không cần đăng nhập), cài đặt PWA để học offline, đọc phát âm bằng *Web Speech API* và hỗ trợ Sáng / Tối.
+
+<details>
+<summary><strong>Quy luật tính chuỗi ngày học (Streak)</strong></summary>
+
+Chuỗi **không** tự cộng khi chỉ mở app hay thêm/sửa từ. Một ngày được tính khi bạn **hoàn thành xong ít nhất 1 phiên học**:
+
+- **Flashcards:** lật và đánh dấu đến hết thẻ cuối cùng.
+- **Learn:** trả lời xong toàn bộ hàng đợi của phiên.
+- **Test:** bấm **Submit** nộp bài.
+
+Quy tắc cộng/reset (mỗi ngày chỉ cộng **tối đa +1**):
+
+- Hôm qua có học → `current + 1`.
+- Đã hoàn thành ít nhất 1 phiên trong hôm nay → giữ nguyên số chuỗi.
+- Bỏ lỡ ít nhất 1 ngày (không học cả hôm qua lẫn hôm nay) → chuỗi hiện tại (`current`) reset về `0` (học lại hôm nay bắt đầu từ `1`).
+- **Kỷ lục (`best`):** luôn lưu chuỗi ngày học liên tiếp dài nhất từ trước tới nay (`longest`), chỉ hiển thị cạnh ngọn lửa khi `best > current`. Khi đồng bộ Google Drive, app lấy giá trị `best` lớn nhất giữa các thiết bị.
+- **Cột mốc màu ngọn lửa:** `1` (cam) · `30` (đỏ cam) · `100` (hồng) · `200` (tím) · `300` (xanh dương) · `1000` (xanh lá).
+
+</details>
 
 ## Demo
 

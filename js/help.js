@@ -54,6 +54,7 @@ const HELP_GUIDE = [
   ['Học từ', 'Mở một bộ từ rồi chọn <b>Flashcards</b> (lật thẻ), <b>Learn</b> (trắc nghiệm / tự luận) hoặc <b>Test</b> (làm bài kiểm tra).'],
   ['Ôn tập đúng hạn', 'Mỗi từ có lịch ôn riêng (1 → 2 → 4 → 8 → 16 → 32 ngày; trả lời sai thì quay lại từ đầu). Bấm <b>Review</b> để ôn các từ đến hạn hôm nay.'],
   ['Học lại từ sai', 'Sau Flashcards / Learn / Test có nút học lại riêng các từ chưa thuộc hoặc làm sai.'],
+  ['Sổ từ hay sai (Mistakes)', 'Mọi từ trả lời sai ở Flashcards, Learn hoặc Test đều tự động được ghi lại, sắp xếp theo số lần sai nhiều nhất. Bạn có thể ôn tập tổng hợp ở mục <b>Mistakes</b> tại Trang chủ hoặc lọc/luyện riêng ngay trong từng bộ từ. Trả lời đúng liên tiếp 2 lần thì từ sẽ tự chuyển sang mục <b>Fixed</b> (vẫn có thể xoá thủ công bất kỳ lúc nào).'],
   ['Đồng bộ & Offline', 'Đăng nhập Google để lưu bộ từ vào Google Drive và dùng trên nhiều máy, hoặc chọn dùng không cần đăng nhập. Có thể cài ứng dụng (PWA) để học khi không có mạng.'],
 ];
 
