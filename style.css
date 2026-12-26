@@ -528,31 +528,6 @@ h1.set-title {
 }
 .home-chip-count.bad { background: var(--bad-soft); color: var(--bad); }
 .home-chip-count.ok { background: var(--good-soft); color: var(--good); }
-.review-reminder { margin: 12px 0; font-size: 14px; color: var(--ink-2); }
-.review-reminder .reminder-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
-.review-reminder input { width: auto; }
-.review-reminder .reminder-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
-.review-reminder p { margin: 0; }
-.reminder-test-btn { min-height: 30px; padding: 3px 10px; font-size: 13px; flex-shrink: 0; }
-.reminder-toast {
-  position: fixed;
-  right: 18px;
-  bottom: 18px;
-  z-index: 90;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  max-width: min(360px, calc(100vw - 32px));
-  padding: 12px 14px;
-  background: var(--paper);
-  color: var(--ink);
-  border: 1px solid var(--accent);
-  border-left-width: 4px;
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  font-size: 14.5px;
-  font-weight: 600;
-}
 
 /* ---------- Home: sets ---------- */
 .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
