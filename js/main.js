@@ -92,7 +92,7 @@ document.addEventListener('keydown', (e)=>{
     else if(key==='s'){
       const s = getSet(currentSetId);
       const term = s && s.terms.find(t=>t.id===session.order[session.idx]);
-      if(term) speak(session.flipped ? term.definition : term.term, 'en-US');
+      if(term) speak(session.flipped ? term.definition : term.term, session.flipped ? null : 'en-US');
     }
     else if(key==='o'){ fcOpenOptions(); }
   }

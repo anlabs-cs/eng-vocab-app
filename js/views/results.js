@@ -108,9 +108,9 @@ function renderResults(){
         <div class="results-score">${scoreLine}</div>
         <div class="results-stats">${stats}</div>
         <div class="results-actions">
-          <button class="${!canStudyAgain && !retryCount ? 'btn-primary' : 'btn-ghost'}" onclick="go('detail')">${backLabel}</button>
+          <button class="${!canStudyAgain && !retryCount ? 'btn-primary' : 'btn-ghost'}" title="${backLabel} (Enter)" onclick="go('detail')">${backLabel}</button>
           ${canStudyAgain ? `<button class="${retryCount ? 'btn-ghost' : 'btn-primary'}" onclick="${studyAgainFn}">Study again</button>` : ''}
-          ${retryCount ? `<button class="btn-primary retry-missed-btn" onclick="retryMissed()">${retryLabel}</button>` : ''}
+          ${retryCount ? `<button class="btn-primary retry-missed-btn" title="Retry missed (R)" onclick="retryMissed()">${retryLabel}</button>` : ''}
         </div>
       </div>
       ${reviewHtml}

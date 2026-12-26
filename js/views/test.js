@@ -38,7 +38,7 @@ function renderTestSetup(){
   root.innerHTML = `
     <div class="modal-overlay">
       <div class="modal" style="position:relative;">
-        <button class="modal-close" onclick="go('detail')"><img src="img/icon/x.png" class="theme-icon"></button>
+        <button class="modal-close" title="Close (Esc)" onclick="go('detail')"><img src="img/icon/x.png" class="theme-icon"></button>
         <h2>Options</h2>
         ${isFiltered ? `<p class="modal-hint" style="margin:-6px 0 12px;">Practicing <strong>${base.length}</strong> missed term${base.length===1?'':'s'}.</p>` : ''}
 
@@ -109,12 +109,12 @@ function renderTestSetup(){
         ` : ''}
 
         <div class="modal-actions">
-          <button class="btn-primary" onclick="startTest()">Create new test</button>
+          <button class="btn-primary" title="Create new test (Enter)" onclick="startTest()">Create new test</button>
         </div>
 
         <div class="modal-footer-row">
           <span></span>
-          <button class="btn-ghost" onclick="go('detail')">Cancel</button>
+          <button class="btn-ghost" title="Cancel (Esc)" onclick="go('detail')">Cancel</button>
         </div>
       </div>
     </div>
@@ -254,13 +254,13 @@ function renderTest(){
       <div class="study-top">
         <div class="left">Test</div>
         <div class="center"><span class="setname">${escapeHtml(s.title)}${session.reviewLabel && !s.isVirtualMistakes ? ' · ' + escapeHtml(session.reviewLabel) : ''}</span></div>
-        <div class="right">${studyThemeBtnHtml()}<button class="icon-btn" title="Close" onclick="go('detail')"><img src="img/icon/x.png" class="theme-icon"></button></div>
+        <div class="right">${studyThemeBtnHtml()}<button class="icon-btn" title="Close (Esc)" onclick="go('detail')"><img src="img/icon/x.png" class="theme-icon"></button></div>
       </div>
       <div class="study-body">
         <div class="study-inner">
           ${qHtml}
           <div style="text-align:center; margin-top:10px;">
-            <button class="btn-primary" onclick="submitTest()">Submit</button>
+            <button class="btn-primary" title="Submit test (Ctrl+Enter)" onclick="submitTest()">Submit</button>
           </div>
         </div>
       </div>

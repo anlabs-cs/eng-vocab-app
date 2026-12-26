@@ -307,28 +307,86 @@ const TTS_SUPPORTED = 'speechSynthesis' in window;
 // Keep a reference to the latest utterance: Chrome can garbage-collect an
 // utterance that nothing references, which silently cuts off speech.
 let _ttsCurrent = null;
+let _ttsAudio = null;
+let _ttsFallbackTimer = null;
+let _ttsSeq = 0;
+const _ttsVoiceCache = Object.create(null);
+const _ttsAudioCache = new Map();
+const TTS_AUDIO_CACHE_MAX = 60;
 
 function pickVoice(lang){
+  if(_ttsVoiceCache[lang] !== undefined) return _ttsVoiceCache[lang];
   const voices = window.speechSynthesis.getVoices() || [];
+  if(!voices.length) return null; // wait for voiceschanged before caching
   const base = lang.split('-')[0].toLowerCase();
   const matches = v => (v.lang || '').toLowerCase().startsWith(base);
   // Local voices start speaking immediately; network voices (e.g. Chrome's
   // "Google ..." voices) can take 1-2s to start, so prefer local ones.
-  return voices.find(v => v.lang === lang && v.localService)
+  const picked = voices.find(v => v.lang === lang && v.localService)
       || voices.find(v => matches(v) && v.localService)
       || voices.find(v => v.lang === lang)
       || voices.find(matches)
       || null;
+  _ttsVoiceCache[lang] = picked;
+  return picked;
 }
 
-function speak(text, lang){
+if(TTS_SUPPORTED){
+  try{
+    window.speechSynthesis.getVoices();
+    const refreshVoices = () => {
+      for(const k in _ttsVoiceCache) delete _ttsVoiceCache[k];
+      pickVoice('en-US');
+    };
+    if('onvoiceschanged' in window.speechSynthesis){
+      window.speechSynthesis.addEventListener('voiceschanged', refreshVoices);
+    }
+  }catch(e){}
+}
+
+function ttsAudioUrl(text, lang){
+  const tl = (lang || 'en').split('-')[0].toLowerCase() || 'en';
+  return 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=' + encodeURIComponent(tl) + '&q=' + encodeURIComponent(text);
+}
+
+function getCachedAudio(text, lang){
+  const key = (lang || 'en-US') + '|' + text.toLowerCase();
+  if(_ttsAudioCache.has(key)){
+    const a = _ttsAudioCache.get(key);
+    _ttsAudioCache.delete(key);
+    _ttsAudioCache.set(key, a); // refresh LRU order
+    return a;
+  }
+  const a = new Audio(ttsAudioUrl(text, lang));
+  a.preload = 'auto';
+  _ttsAudioCache.set(key, a);
+  if(_ttsAudioCache.size > TTS_AUDIO_CACHE_MAX){
+    const oldest = _ttsAudioCache.keys().next().value;
+    _ttsAudioCache.delete(oldest);
+  }
+  return a;
+}
+
+function stopSpeech(){
+  if(_ttsFallbackTimer){ clearTimeout(_ttsFallbackTimer); _ttsFallbackTimer = null; }
+  if(_ttsAudio){
+    try{ _ttsAudio.pause(); _ttsAudio.currentTime = 0; }catch(e){}
+    _ttsAudio = null;
+  }
+  if(TTS_SUPPORTED){
+    try{
+      const synth = window.speechSynthesis;
+      if(synth.speaking || synth.pending) synth.cancel();
+    }catch(e){}
+  }
+}
+
+function speakNative(text, lang){
   if(!TTS_SUPPORTED || !text) return;
   const synth = window.speechSynthesis;
   try{
-    // Only cancel when something is actually queued/playing; calling cancel()
-    // on an idle engine can add startup delay on some browsers.
-    if(synth.speaking || synth.pending) synth.cancel();
-    // Chrome can get stuck in a paused state, which makes every speak() a no-op.
+    const didCancel = !!(synth.speaking || synth.pending);
+    if(didCancel) synth.cancel();
     if(synth.paused) synth.resume();
 
     const u = new SpeechSynthesisUtterance(String(text));
@@ -342,12 +400,68 @@ function speak(text, lang){
     };
     _ttsCurrent = u;
 
-    // Chrome drops an utterance queued in the same tick as cancel(), so defer it.
-    // If another speak() came in meanwhile, skip this one (only the latest plays).
-    setTimeout(() => {
-      if(_ttsCurrent === u) synth.speak(u);
-    }, 0);
+    if(didCancel){
+      setTimeout(() => {
+        if(_ttsCurrent === u) synth.speak(u);
+      }, 0);
+    } else {
+      synth.speak(u);
+    }
   }catch(err){
     console.warn('Text-to-speech failed:', err);
   }
+}
+
+const VI_DIACRITIC_RE = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
+
+function resolveSpeechLang(text, lang){
+  if(lang === 'auto' || (!lang && VI_DIACRITIC_RE.test(text))) return 'vi-VN';
+  if(VI_DIACRITIC_RE.test(text) && (!lang || lang.toLowerCase().startsWith('en'))) return 'vi-VN';
+  return lang || 'en-US';
+}
+
+function prefetchSpeech(text, lang){
+  const clean = String(text || '').trim();
+  if(!clean || clean.length > 180 || typeof Audio !== 'function' || navigator.onLine === false) return;
+  try{
+    getCachedAudio(clean, resolveSpeechLang(clean, lang));
+  }catch(e){}
+}
+
+function speak(text, lang){
+  const clean = String(text || '').trim();
+  if(!clean) return;
+  const l = resolveSpeechLang(clean, lang);
+  const seq = ++_ttsSeq;
+  stopSpeech();
+
+  // Online short phrases: play cached Google TTS audio (much faster than Windows SAPI).
+  // Offline or long text: go straight to built-in speechSynthesis.
+  if(typeof Audio === 'function' && navigator.onLine !== false && clean.length <= 180){
+    try{
+      const a = getCachedAudio(clean, l);
+      _ttsAudio = a;
+      try{ a.currentTime = 0; }catch(e){}
+      const fallback = () => {
+        if(seq !== _ttsSeq) return;
+        if(_ttsFallbackTimer){ clearTimeout(_ttsFallbackTimer); _ttsFallbackTimer = null; }
+        _ttsAudio = null;
+        speakNative(clean, l);
+      };
+      a.onplaying = () => {
+        if(seq === _ttsSeq && _ttsFallbackTimer){
+          clearTimeout(_ttsFallbackTimer);
+          _ttsFallbackTimer = null;
+        }
+      };
+      a.onerror = fallback;
+      // If network stalls, fall back quickly instead of leaving silence.
+      _ttsFallbackTimer = setTimeout(fallback, 1500);
+      const p = a.play();
+      if(p && typeof p.catch === 'function') p.catch(fallback);
+      return;
+    }catch(e){}
+  }
+
+  speakNative(clean, l);
 }

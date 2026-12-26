@@ -67,7 +67,7 @@ function renderHome(){
       <div class="empty-state">
         <div class="big">No sets yet</div>
         <div>Create a set, or import one from Data.</div>
-        <div style="margin-top:20px;"><button class="btn-primary" onclick="createNewSet()">Create a set</button></div>
+        <div style="margin-top:20px;"><button class="btn-primary" title="Create a new set (N)" onclick="createNewSet()">Create a set</button></div>
       </div>
     `;
   } else if(filtered.length===0){
@@ -104,14 +104,14 @@ function renderHome(){
 
       <div class="section-head">
         <h2 class="section-title">Sets</h2>
-        <button class="btn-ghost" onclick="createNewSet()"><img src="img/icon/plus.png" class="theme-icon"> New</button>
+        <button class="btn-ghost" title="Create a new set (N)" onclick="createNewSet()"><img src="img/icon/plus.png" class="theme-icon"> New</button>
       </div>
 
       ${SETS.length>1 ? `
         <div class="home-toolbar">
           <div class="search-box">
             <img src="img/icon/search.png" class="theme-icon search-icon" alt="">
-            <input type="text" id="homeSearchInput" placeholder="Search sets"
+            <input type="text" id="homeSearchInput" placeholder="Search sets" title="Search sets (/)"
               value="${escapeAttr(homeSearchQuery)}" oninput="setSearchQuery(this.value)">
           </div>
           <select class="sort-select" onchange="setSortMode(this.value)" aria-label="Sort sets">

@@ -50,9 +50,9 @@ function renderMistakes(){
 
       ${active.length > 0 ? `
         <div class="mode-tabs">
-          <div class="mode-tab" onclick="go('flashcards')">Flashcards</div>
-          <div class="mode-tab" onclick="go('learn')">Learn</div>
-          <div class="mode-tab" onclick="go('test-setup')">Test</div>
+          <div class="mode-tab" title="Flashcards (F)" onclick="go('flashcards')">Flashcards</div>
+          <div class="mode-tab" title="Learn (L)" onclick="go('learn')">Learn</div>
+          <div class="mode-tab" title="Test (T)" onclick="go('test-setup')">Test</div>
         </div>
       ` : ''}
 
