@@ -32,7 +32,7 @@ function setCardHtml(s){
         <div class="meta">${s.terms.length} term${s.terms.length===1?'':'s'}${s.terms.length ? ` · ${ms.pct}% known` : ''}</div>
         ${s.terms.length ? `<div class="mini-progress" title="${ms.mastered} / ${ms.total} known"><div class="mini-progress-fill" style="width:${ms.pct}%"></div></div>` : ''}
       </div>
-      <button class="del" title="Delete set" aria-label="Delete set" onclick="event.stopPropagation(); deleteSet('${s.id}')"><img src="img/icon/x.png" class="theme-icon" alt=""></button>
+      <button class="del" title="Delete set" aria-label="Delete set" onclick="event.stopPropagation(); deleteSet('${s.id}')">${iconHtml('x')}</button>
     </div>
   `;
 }
@@ -122,13 +122,13 @@ function renderHome(){
       <section class="sets-section">
         <div class="section-head">
           <h2 class="section-title">Sets</h2>
-          <button class="btn-ghost home-new-btn" title="Create a new set (N)" onclick="createNewSet()"><img src="img/icon/plus.png" class="theme-icon"> New</button>
+          <button class="btn-ghost home-new-btn" title="Create a new set (N)" onclick="createNewSet()">${iconHtml('plus')} New</button>
         </div>
 
         ${SETS.length>1 ? `
           <div class="home-toolbar">
             <div class="search-box">
-              <img src="img/icon/search.png" class="theme-icon search-icon" alt="">
+              ${iconHtml('search', 'search-icon')}
               <input type="text" id="homeSearchInput" placeholder="Search sets" title="Search sets (/)"
                 value="${escapeAttr(homeSearchQuery)}" oninput="setSearchQuery(this.value)">
             </div>
@@ -236,7 +236,7 @@ function multiSetTestModalHtml(){
   return `
     <div class="modal-overlay" onclick="closeMultiTestModal()">
       <div class="modal multi-test-modal" onclick="event.stopPropagation()" role="dialog" aria-modal="true" aria-label="Timed multi-set test">
-        <button class="modal-close" type="button" title="Close (Esc)" onclick="closeMultiTestModal()"><img src="img/icon/x.png" class="theme-icon" alt=""></button>
+        <button class="modal-close" type="button" title="Close (Esc)" onclick="closeMultiTestModal()">${iconHtml('x')}</button>
         <h2>Timed multi-set test</h2>
         <div class="multi-test-grid">
           <div class="multi-test-col">

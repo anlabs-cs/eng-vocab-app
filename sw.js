@@ -1,4 +1,4 @@
-const CACHE_NAME = 'engvocab-cache-v29';
+const CACHE_NAME = 'engvocab-cache-v31';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -52,34 +52,8 @@ const PRECACHE_URLS = [
   './fonts/patrick-hand-latin-400-normal.woff2',
   './fonts/patrick-hand-latin-ext-400-normal.woff2',
   './fonts/patrick-hand-vietnamese-400-normal.woff2',
-  './img/icon/arrow-right-left.png',
-  './img/icon/arrow-right.png',
-  './img/icon/check.png',
-  './img/icon/chevron-down.png',
-  './img/icon/chevron-left.png',
-  './img/icon/chevron-right.png',
-  './img/icon/chevron-up.png',
-  './img/icon/clipboard-list.png',
-  './img/icon/download.png',
-  './img/icon/icon-512.png',
-  './img/icon/import.png',
-  './img/icon/keyboard.png',
-  './img/icon/lightbulb.png',
-  './img/icon/menu.png',
-  './img/icon/moon.png',
-  './img/icon/pencil.png',
-  './img/icon/plus.png',
-  './img/icon/rotate-ccw.png',
-  './img/icon/search.png',
-  './img/icon/settings.png',
-  './img/icon/share-2.png',
-  './img/icon/shuffle.png',
-  './img/icon/star1.png',
-  './img/icon/star2.png',
-  './img/icon/sun.png',
-  './img/icon/undo.png',
-  './img/icon/volume-2.png',
-  './img/icon/x.png'
+  './img/icon/icon.svg',
+  './img/icon/icon-512.png'
 ];
 
 self.addEventListener('install', event => {

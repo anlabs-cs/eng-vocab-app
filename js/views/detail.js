@@ -69,10 +69,10 @@ function renderDetail(){
         <h1 class="set-title">${escapeHtml(s.title)}</h1>
         <div class="icon-btn-row set-header-actions">
           <button class="icon-btn round-btn" title="${s.starred?'Unsave':'Save set'}" onclick="toggleStarSet('${s.id}')"><svg class="bookmark-icon ${s.starred?'saved':''}" viewBox="0 0 24 24" aria-hidden="true"><path fill="${s.starred?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>
-          <button class="icon-btn round-btn" title="Edit set (E)" onclick="go('editor')"><img src="img/icon/pencil.png" class="theme-icon"></button>
-          <button class="icon-btn round-btn" title="Share" onclick="shareSet('${s.id}')"><img src="img/icon/share-2.png" class="theme-icon"></button>
+          <button class="icon-btn round-btn" title="Edit set (E)" onclick="go('editor')">${iconHtml('pencil')}</button>
+          <button class="icon-btn round-btn" title="Share" onclick="shareSet('${s.id}')">${iconHtml('share-2')}</button>
           <div style="position:relative;">
-            <button class="icon-btn round-btn" title="More" onclick="toggleDetailMenu(event)"><img src="img/icon/menu.png" class="theme-icon"></button>
+            <button class="icon-btn round-btn" title="More" onclick="toggleDetailMenu(event)">${iconHtml('menu')}</button>
             ${detailMenuOpen ? `
               <div class="dropdown-menu" onclick="event.stopPropagation()">
                 <button onclick="closeDetailMenu(); duplicateSet('${s.id}')"><span>Duplicate</span></button>
@@ -103,13 +103,13 @@ function renderDetail(){
 
         <div class="preview-card">
           <div class="preview-hint">
-            <span onclick="event.stopPropagation(); speak(${jsArg(previewFlipped?(s.terms[previewIndex].definition||''):s.terms[previewIndex].term)}, ${previewFlipped?'null':"'en-US'"})" title="Read aloud (S)"><img src="img/icon/volume-2.png" class="theme-icon"></span>
+            <span onclick="event.stopPropagation(); speak(${jsArg(previewFlipped?(s.terms[previewIndex].definition||''):s.terms[previewIndex].term)}, ${previewFlipped?'null':"'en-US'"})" title="Read aloud (S)">${iconHtml('volume-2')}</span>
           </div>
           <div class="preview-face ${previewFlipped?'def':''}" title="Flip card (Space)" onclick="togglePreviewFlip()">${previewFlipped ? backFaceHtml(pt, '(no definition)') : frontFaceHtml(pt, 'previewFaceMeta')}</div>
           <div class="preview-nav">
-            <button class="fc-nav" title="Previous (←)" onclick="previewPrev()"><img src="img/icon/chevron-left.png" class="theme-icon"></button>
+            <button class="fc-nav" title="Previous (←)" onclick="previewPrev()">${iconHtml('chevron-left')}</button>
             <span class="preview-count">${previewIndex+1} / ${s.terms.length}</span>
-            <button class="fc-nav" title="Next (→)" onclick="previewNext()"><img src="img/icon/chevron-right.png" class="theme-icon"></button>
+            <button class="fc-nav" title="Next (→)" onclick="previewNext()">${iconHtml('chevron-right')}</button>
           </div>
         </div>
         <div class="mode-tabs">
@@ -292,8 +292,8 @@ function termRowHtml(t){
           <input type="text" class="term-edit-input" id="editDefInput_${t.id}" value="${escapeAttr(t.definition)}" placeholder="Definition">
         </div>
         <div class="term-row-icons">
-          <button class="icon-btn round-btn small" title="Save" onclick="saveInlineEdit('${t.id}')"><img src="img/icon/check.png" class="theme-icon"></button>
-          <button class="icon-btn round-btn small" title="Cancel (Esc)" onclick="cancelInlineEdit()"><img src="img/icon/x.png" class="theme-icon"></button>
+          <button class="icon-btn round-btn small" title="Save" onclick="saveInlineEdit('${t.id}')">${iconHtml('check')}</button>
+          <button class="icon-btn round-btn small" title="Cancel (Esc)" onclick="cancelInlineEdit()">${iconHtml('x')}</button>
         </div>
       </div>
     `;
@@ -310,8 +310,8 @@ function termRowHtml(t){
       <div class="sep"></div>
       <div class="d-def ${hideDefinitions?'revealable':''} ${hideDefinitions && !revealedIds.has(t.id)?'hidden-def':''}" ${hideDefinitions?`onclick="toggleRevealTerm('${t.id}')" title="Click to show / hide this definition"`:''}><span>${escapeHtml(t.definition)}</span></div>
       <div class="term-row-icons">
-        <button class="icon-btn round-btn small" title="Read aloud" onclick="speak(${jsArg(t.term)},'en-US')"><img src="img/icon/volume-2.png" class="theme-icon"></button>
-        ${showDismiss ? `<button class="icon-btn round-btn small" title="Remove from mistakes" onclick="dismissSetMistake('${t.id}')"><img src="img/icon/x.png" class="theme-icon"></button>` : ''}
+        <button class="icon-btn round-btn small" title="Read aloud" onclick="speak(${jsArg(t.term)},'en-US')">${iconHtml('volume-2')}</button>
+        ${showDismiss ? `<button class="icon-btn round-btn small" title="Remove from mistakes" onclick="dismissSetMistake('${t.id}')">${iconHtml('x')}</button>` : ''}
       </div>
       ${t.example ? `<div class="d-example">“${escapeHtml(t.example)}”</div>` : ''}
     </div>

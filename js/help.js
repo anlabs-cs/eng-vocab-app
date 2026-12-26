@@ -69,7 +69,7 @@ function openSettings(){
   dialog.innerHTML = `
     <div class="help-modal-header">
       <h2 id="settingsTitle">Trợ giúp</h2>
-      <button class="modal-close" type="button" aria-label="Đóng" autofocus><img src="img/icon/x.png" class="theme-icon" alt=""></button>
+      <button class="modal-close" type="button" aria-label="Đóng" autofocus>${iconHtml('x')}</button>
     </div>
     <div class="help-modal-body">
       <section>

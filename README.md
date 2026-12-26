@@ -3,7 +3,7 @@
 <br />
 
 <a href="https://engvocabs.vercel.app">
-  <img src="img/icon/icon-512.png" alt="EngVocabs Logo" width="96" />
+  <img src="img/icon/icon.svg" alt="EngVocabs Logo" width="96" />
 </a>
 
 <h1>EngVocabs</h1>

@@ -36,8 +36,8 @@ function renderFlashcards(){
         <div class="center"><span>${session.idx+1} / ${session.order.length}</span><span class="setname">${escapeHtml(s.title)}${session.reviewLabel && !s.isVirtualMistakes ? ' · ' + escapeHtml(session.reviewLabel) : ''}</span></div>
         <div class="right">
           ${studyThemeBtnHtml()}
-          <button class="icon-btn" title="Options (O)" onclick="fcOpenOptions()"><img src="img/icon/settings.png" class="theme-icon"></button>
-          <button class="icon-btn" title="Close (Esc)" onclick="go('detail')"><img src="img/icon/x.png" class="theme-icon"></button>
+          <button class="icon-btn" title="Options (O)" onclick="fcOpenOptions()">${iconHtml('settings')}</button>
+          <button class="icon-btn" title="Close (Esc)" onclick="go('detail')">${iconHtml('x')}</button>
         </div>
       </div>
       <div class="study-body">
@@ -48,20 +48,20 @@ function renderFlashcards(){
           </div>
 
           <div class="flip-card" id="flipCardEl">
-            <div class="fc-head"><span></span><span onclick="event.stopPropagation(); speak(${jsArg(session.flipped?term.definition:term.term)}, ${session.flipped?'null':"'en-US'"})" title="Read aloud (S)"><img src="img/icon/volume-2.png" class="theme-icon"></span></div>
+            <div class="fc-head"><span></span><span onclick="event.stopPropagation(); speak(${jsArg(session.flipped?term.definition:term.term)}, ${session.flipped?'null':"'en-US'"})" title="Read aloud (S)">${iconHtml('volume-2')}</span></div>
             <div class="fc-face ${session.flipped?'def':''}">${session.flipped ? backFaceHtml(term, '(no definition yet)') : frontFaceHtml(term, 'fcFaceMeta')}</div>
-            <div class="fc-foot"><img src="img/icon/keyboard.png" class="theme-icon"> Press <kbd>Space</kbd> or click to flip.</div>
+            <div class="fc-foot">${iconHtml('keyboard')} Press <kbd>Space</kbd> or click to flip.</div>
           </div>
 
           <div class="fc-bottom-row">
             <div class="fc-controls">
-              <button class="fc-circle no" title="Still learning (← / 1)" onclick="fcKeyMark(false)"><img src="img/icon/x.png" class="theme-icon"></button>
-              <button class="fc-circle yes" title="Known (→ / 2)" onclick="fcKeyMark(true)"><img src="img/icon/check.png" class="theme-icon"></button>
+              <button class="fc-circle no" title="Still learning (← / 1)" onclick="fcKeyMark(false)">${iconHtml('x')}</button>
+              <button class="fc-circle yes" title="Known (→ / 2)" onclick="fcKeyMark(true)">${iconHtml('check')}</button>
             </div>
           </div>
 
           <div style="text-align:center; margin-top:14px;">
-            <button class="link-btn" title="Undo last review (Z / Backspace)" onclick="fcUndo()" ${session.history.length===0?'disabled':''}><img src="img/icon/undo.png" class="theme-icon"> Undo</button>
+            <button class="link-btn" title="Undo last review (Z / Backspace)" onclick="fcUndo()" ${session.history.length===0?'disabled':''}>${iconHtml('undo')} Undo</button>
           </div>
         </div>
       </div>
@@ -167,14 +167,14 @@ function fcOptionsModalHtml(){
   return `
     <div class="modal-overlay" onclick="fcCloseOptions()">
       <div class="modal" onclick="event.stopPropagation()" style="position:relative;">
-        <button class="modal-close" title="Close (Esc)" onclick="fcCloseOptions()"><img src="img/icon/x.png" class="theme-icon"></button>
+        <button class="modal-close" title="Close (Esc)" onclick="fcCloseOptions()">${iconHtml('x')}</button>
         <h2>Options</h2>
         <div class="modal-row" style="cursor:pointer;" onclick="fcShuffle()">
-          <span>${session.shuffleOn?'<img src="img/icon/shuffle.png" class="theme-icon">':'<img src="img/icon/arrow-right-left.png" class="theme-icon">'} Shuffle</span>
+          <span>${session.shuffleOn?iconHtml('shuffle'):iconHtml('arrow-right-left')} Shuffle</span>
           <span class="switch ${session.shuffleOn?'on':''}"><span class="knob"></span></span>
         </div>
         <div class="modal-row" style="cursor:pointer;" onclick="fcRestart()">
-          <span><img src="img/icon/rotate-ccw.png" class="theme-icon"> Restart</span>
+          <span>${iconHtml('rotate-ccw')} Restart</span>
         </div>
         <div class="modal-actions">
           <button class="btn-primary" onclick="fcCloseOptions()">Done</button>

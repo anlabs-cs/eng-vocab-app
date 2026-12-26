@@ -143,8 +143,8 @@ function renderLearn(){
         <div class="center"><span>${doneCount} / ${session.roundTotal}</span><span class="setname">${escapeHtml(s.title)}${session.reviewLabel && !s.isVirtualMistakes ? ' · ' + escapeHtml(session.reviewLabel) : ''}</span></div>
         <div class="right">
           ${studyThemeBtnHtml()}
-          <button class="icon-btn" title="Settings" onclick="learnOpenSettings()"><img src="img/icon/settings.png" class="theme-icon"></button>
-          <button class="icon-btn" title="Close (Esc)" onclick="go('${Array.isArray(session.testSetIds) && session.testSetIds.length > 1 ? 'home' : 'detail'}')"><img src="img/icon/x.png" class="theme-icon"></button>
+          <button class="icon-btn" title="Settings" onclick="learnOpenSettings()">${iconHtml('settings')}</button>
+          <button class="icon-btn" title="Close (Esc)" onclick="go('${Array.isArray(session.testSetIds) && session.testSetIds.length > 1 ? 'home' : 'detail'}')">${iconHtml('x')}</button>
         </div>
       </div>
       <div class="study-body">
@@ -154,12 +154,12 @@ function renderLearn(){
           </div>
 
           <div id="feedbackBanner" class="feedback-banner ${judged ? (session.wasCorrect?'ok show':'bad show') : ''}">
-            ${judged ? (session.wasCorrect ? '<span class="tick">✓</span> Correct!' : `<img src="img/icon/x.png" class="theme-icon"> Incorrect — answer: ${escapeHtml(q.correct||'')}`) : ''}
+            ${judged ? (session.wasCorrect ? '<span class="tick">✓</span> Correct!' : `${iconHtml('x')} Incorrect — answer: ${escapeHtml(q.correct||'')}`) : ''}
             ${judged && q.term.example ? `<div class="feedback-example">“${escapeHtml(q.term.example)}”</div>` : ''}
           </div>
 
           <div class="learn-card${judged ? (session.wasCorrect ? ' flash-ok' : ' flash-bad') : ''}">
-            <div class="learn-label">${q.answerWithTerm?'Definition':'Term'}<button class="icon-btn small" onclick="speak(${jsArg(q.term.term)},'en-US')" title="Read aloud (S)"><img src="img/icon/volume-2.png" class="theme-icon" alt="Read aloud"></button></div>
+            <div class="learn-label">${q.answerWithTerm?'Definition':'Term'}<button class="icon-btn small" onclick="speak(${jsArg(q.term.term)},'en-US')" title="Read aloud (S)">${iconHtml('volume-2')}</button></div>
             <div class="learn-term"${!q.answerWithTerm ? ' style="margin-bottom:4px;"' : ''}>${escapeHtml(q.answerWithTerm ? q.term.definition : q.term.term)}</div>
             ${!q.answerWithTerm ? `<div class="face-meta${(q.term.pos || q.term.phonetic) ? '' : ' hidden'}" id="learnFaceMeta" style="margin:0 0 18px;">${q.term.pos?`<span class="pos-tag">${escapeHtml(q.term.pos)}</span>`:''} ${q.term.phonetic?`<span class="phonetic">${escapeHtml(q.term.phonetic)}</span>`:''}</div>` : ''}
             <div class="learn-label" style="margin-bottom:10px;">${q.options?'Choose an answer':(q.answerWithTerm?'Type the term':'Type the definition')}</div>
@@ -168,9 +168,9 @@ function renderLearn(){
 
           <div class="learn-footer">
             <button class="link-btn" title="Don't know (Ctrl + ?)" onclick="learnDontKnow()" ${session.answered?'disabled':''}>Don't know?</button>
-            ${judged ? `<button class="btn-primary" onclick="learnNext()">Continue <img src="img/icon/arrow-right.png" class="theme-icon"></button>` : ''}
+            ${judged ? `<button class="btn-primary" onclick="learnNext()">Continue ${iconHtml('arrow-right')}</button>` : ''}
           </div>
-          <div class="kbd-hint"><img src="img/icon/keyboard.png" class="theme-icon"> ${judging ? `<kbd>1</kbd> wrong · <kbd>2</kbd> right · <kbd>Enter</kbd> use the highlighted choice` : `${q.options ? `<kbd>1</kbd>–<kbd>${q.options.length}</kbd> choose · ` : ''}<kbd>Enter</kbd> ${q.options ? 'continue' : 'check / continue'}`}</div>
+          <div class="kbd-hint">${iconHtml('keyboard')} ${judging ? `<kbd>1</kbd> wrong · <kbd>2</kbd> right · <kbd>Enter</kbd> use the highlighted choice` : `${q.options ? `<kbd>1</kbd>–<kbd>${q.options.length}</kbd> choose · ` : ''}<kbd>Enter</kbd> ${q.options ? 'continue' : 'check / continue'}`}</div>
         </div>
       </div>
      </div>
@@ -230,18 +230,18 @@ function learnSettingsModalHtml(){
   return `
     <div class="modal-overlay" onclick="learnCloseSettings()">
       <div class="modal" onclick="event.stopPropagation()" style="position:relative;">
-        <button class="modal-close" title="Close (Esc)" onclick="learnCloseSettings()"><img src="img/icon/x.png" class="theme-icon"></button>
+        <button class="modal-close" title="Close (Esc)" onclick="learnCloseSettings()">${iconHtml('x')}</button>
         <h2>Options</h2>
 
         <div class="pill-row">
-          <button class="pill-toggle ${draft.shuffle?'on':''}" onclick="learnDraftToggle('shuffle')"><img src="img/icon/shuffle.png" class="theme-icon"> Shuffle</button>
-          <button class="pill-toggle ${draft.studyStarred?'on':''} ${hasStarred?'':'disabled'}" ${hasStarred?'':'disabled'} onclick="learnDraftToggle('studyStarred')"><img src="img/icon/star1.png" class="theme-icon"> Study starred</button>
-          <button class="pill-toggle ${draft.soundEffects?'on':''}" onclick="learnDraftToggle('soundEffects')"><img src="img/icon/volume-2.png" class="theme-icon"> Sound effects</button>
+          <button class="pill-toggle ${draft.shuffle?'on':''}" onclick="learnDraftToggle('shuffle')">${iconHtml('shuffle')} Shuffle</button>
+          <button class="pill-toggle ${draft.studyStarred?'on':''} ${hasStarred?'':'disabled'}" ${hasStarred?'':'disabled'} onclick="learnDraftToggle('studyStarred')">${iconHtml('star1')} Study starred</button>
+          <button class="pill-toggle ${draft.soundEffects?'on':''}" onclick="learnDraftToggle('soundEffects')">${iconHtml('volume-2')} Sound effects</button>
         </div>
 
         <div class="accordion-row" onclick="learnToggleAccordion('questionTypes')">
           <span>Question types</span>
-          <span class="chev ${acc.questionTypes?'open':''}"><img src="img/icon/chevron-down.png" class="theme-icon"></span>
+          <span class="chev ${acc.questionTypes?'open':''}">${iconHtml('chevron-down')}</span>
         </div>
         ${acc.questionTypes ? `
           <div class="accordion-panel">
@@ -258,15 +258,15 @@ function learnSettingsModalHtml(){
 
         <div class="accordion-row" onclick="learnToggleAccordion('answerWith')">
           <span>Answer with</span>
-          <span class="chev ${acc.answerWith?'open':''}"><img src="img/icon/chevron-down.png" class="theme-icon"></span>
+          <span class="chev ${acc.answerWith?'open':''}">${iconHtml('chevron-down')}</span>
         </div>
         ${acc.answerWith ? `
           <div class="accordion-panel">
             <div class="modal-row">
               <span>Show</span>
               <select class="select-input" onchange="learnDraftSet('answerWith', this.value)">
-                <option value="definition" ${draft.answerWith==='definition'?'selected':''}>Term <img src="img/icon/arrow-right.png" class="theme-icon"> Definition</option>
-                <option value="term" ${draft.answerWith==='term'?'selected':''}>Definition <img src="img/icon/arrow-right.png" class="theme-icon"> Term</option>
+                <option value="definition" ${draft.answerWith==='definition'?'selected':''}>Term → Definition</option>
+                <option value="term" ${draft.answerWith==='term'?'selected':''}>Definition → Term</option>
                 <option value="both" ${draft.answerWith==='both'?'selected':''}>Mix both directions</option>
               </select>
             </div>
@@ -275,7 +275,7 @@ function learnSettingsModalHtml(){
 
         <div class="accordion-row" onclick="learnToggleAccordion('grading')">
           <span>Grading options</span>
-          <span class="chev ${acc.grading?'open':''}"><img src="img/icon/chevron-down.png" class="theme-icon"></span>
+          <span class="chev ${acc.grading?'open':''}">${iconHtml('chevron-down')}</span>
         </div>
         ${acc.grading ? `
           <div class="accordion-panel">
@@ -296,11 +296,11 @@ function learnSettingsModalHtml(){
 
         <div class="modal-row" style="cursor:pointer;" onclick="learnQuickStart('multipleChoice')">
           <span>Multiple choice mode</span>
-          <span class="modal-row-link">Start <span><img src="img/icon/chevron-right.png" class="theme-icon"></span></span>
+          <span class="modal-row-link">Start <span>${iconHtml('chevron-right')}</span></span>
         </div>
         <div class="modal-row" style="cursor:pointer;" onclick="learnQuickStart('written')">
           <span>Written mode</span>
-          <span class="modal-row-link">Start <span><img src="img/icon/chevron-right.png" class="theme-icon"></span></span>
+          <span class="modal-row-link">Start <span>${iconHtml('chevron-right')}</span></span>
         </div>
 
         <div class="modal-footer-row">

@@ -88,8 +88,8 @@ function mistakeRowHtml(entry, isResolved){
       <div class="sep"></div>
       <div class="d-def ${hideDefinitions ? 'revealable' : ''} ${hideDefinitions && !revealedIds.has(t.id) ? 'hidden-def' : ''}" ${hideDefinitions ? `onclick="toggleRevealTerm('${t.id}')" title="Click to show / hide this definition"` : ''}><span>${escapeHtml(t.definition)}</span></div>
       <div class="term-row-icons">
-        <button class="icon-btn round-btn small" title="Read aloud" onclick="speak(${jsArg(t.term)},'en-US')"><img src="img/icon/volume-2.png" class="theme-icon"></button>
-        <button class="icon-btn round-btn small" title="Remove from mistakes" onclick="dismissMistake('${entry.setId}', '${t.id}')"><img src="img/icon/x.png" class="theme-icon"></button>
+        <button class="icon-btn round-btn small" title="Read aloud" onclick="speak(${jsArg(t.term)},'en-US')">${iconHtml('volume-2')}</button>
+        <button class="icon-btn round-btn small" title="Remove from mistakes" onclick="dismissMistake('${entry.setId}', '${t.id}')">${iconHtml('x')}</button>
       </div>
       ${t.example ? `<div class="d-example">“${escapeHtml(t.example)}”</div>` : ''}
     </div>

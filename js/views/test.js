@@ -45,7 +45,7 @@ function renderTestSetup(){
   root.innerHTML = `
     <div class="modal-overlay">
       <div class="modal" style="position:relative;">
-        <button class="modal-close" title="Close (Esc)" onclick="go('${closeTarget}')"><img src="img/icon/x.png" class="theme-icon"></button>
+        <button class="modal-close" title="Close (Esc)" onclick="go('${closeTarget}')">${iconHtml('x')}</button>
         <h2>Test options</h2>
         ${session.testMinutes ? `<p class="modal-hint">${escapeHtml(s.title)} · ${session.testMinutes} minutes</p>` : ''}
         ${isFiltered ? `<p class="modal-hint" style="margin:-6px 0 12px;">Practicing <strong>${base.length}</strong> missed term${base.length===1?'':'s'}.</p>` : ''}
@@ -85,7 +85,7 @@ function renderTestSetup(){
 
         <div class="modal-row" style="cursor:pointer;" onclick="toggleTestSection('formatOpen')">
           <span>Question format</span>
-          <span class="modal-row-link">View <span style="display:inline-block; transform:${session.formatOpen?'rotate(180deg)':'rotate(0)'};"><img src="img/icon/chevron-down.png" class="theme-icon"></span></span>
+          <span class="modal-row-link">View <span style="display:inline-block; transform:${session.formatOpen?'rotate(180deg)':'rotate(0)'};">${iconHtml('chevron-down')}</span></span>
         </div>
         ${session.formatOpen ? `
           <div class="modal-subpanel">
@@ -102,7 +102,7 @@ function renderTestSetup(){
 
         <div class="modal-row" style="cursor:pointer;" onclick="toggleTestSection('gradingOpen')">
           <span>Grading options</span>
-          <span class="modal-row-link">View <span style="display:inline-block; transform:${session.gradingOpen?'rotate(180deg)':'rotate(0)'};"><img src="img/icon/chevron-down.png" class="theme-icon"></span></span>
+          <span class="modal-row-link">View <span style="display:inline-block; transform:${session.gradingOpen?'rotate(180deg)':'rotate(0)'};">${iconHtml('chevron-down')}</span></span>
         </div>
         ${session.gradingOpen ? `
           <div class="modal-subpanel">
@@ -295,7 +295,7 @@ function renderTest(){
       <div class="study-top">
         <div class="left">Test ${session.testDeadline ? '<span id="testClock" role="timer" aria-label="Time remaining"></span>' : ''}</div>
         <div class="center"><span class="setname">${escapeHtml(s.title)}${session.reviewLabel && !s.isVirtualMistakes ? ' · ' + escapeHtml(session.reviewLabel) : ''}</span></div>
-        <div class="right">${studyThemeBtnHtml()}<button class="icon-btn" title="Close (Esc)" onclick="go('${isMultiSet ? 'home' : 'detail'}')"><img src="img/icon/x.png" class="theme-icon"></button></div>
+        <div class="right">${studyThemeBtnHtml()}<button class="icon-btn" title="Close (Esc)" onclick="go('${isMultiSet ? 'home' : 'detail'}')">${iconHtml('x')}</button></div>
       </div>
       <div class="study-body">
         <div class="study-inner">
@@ -329,7 +329,7 @@ function renderMatchingBody(q, qi){
           ondrop="matchZoneDrop(event, ${qi}, ${jsArg(t.id)})"
           onclick="matchZoneClick(${qi}, ${jsArg(t.id)})">
           <span>${rightItem ? escapeHtml(rightItem.text) : 'Drag an answer here'}</span>
-          ${rightItem ? `<span class="remove-x" onclick="event.stopPropagation(); matchRemove(${qi}, ${jsArg(t.id)})"><img src="img/icon/x.png" class="theme-icon"></span>` : ''}
+          ${rightItem ? `<span class="remove-x" onclick="event.stopPropagation(); matchRemove(${qi}, ${jsArg(t.id)})">${iconHtml('x')}</span>` : ''}
         </div>
       </div>
     `;
@@ -378,7 +378,7 @@ function matchChipClick(qi, rightId){
 }
 function matchZoneClick(qi, leftId){
   const q = session.testQuestions[qi];
-  if(q.matches[leftId]) return; // already filled: use the <img src="img/icon/x.png" class="theme-icon"> button to remove
+  if(q.matches[leftId]) return; // already filled: use the × button to remove
   if(q.selectedRight){
     assignMatch(qi, leftId, q.selectedRight);
     q.selectedRight = null;

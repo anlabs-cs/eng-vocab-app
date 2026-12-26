@@ -68,7 +68,7 @@ function renderResults(){
             return `
               <div style="margin-top:6px; padding-top:6px; border-top:1px dashed var(--rule);">
                 <span style="color:var(--ink);">${escapeHtml(t.term)}</span>
-                <span style="color:var(--ink-3);"> <img src="img/icon/arrow-right.png" class="theme-icon"> </span>
+                <span style="color:var(--ink-3);"> ${iconHtml('arrow-right')} </span>
                 <span style="color:${rowCorrect?'var(--good)':'var(--bad)'};">${escapeHtml(userDef ? userDef.text : '(not matched)')}</span>
                 ${!rowCorrect ? `<div style="color:var(--ink-3);">Correct answer: <strong style="color:var(--ink);">${escapeHtml(t.definition)}</strong></div>` : ''}
               </div>

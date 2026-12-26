@@ -145,12 +145,16 @@ kbd {
 .theme-icon {
   width: 20px;
   height: 20px;
-  object-fit: contain;
+  flex-shrink: 0;
+  display: inline-block;
   vertical-align: middle;
-  filter: invert(1) brightness(0.28) sepia(0.25);
+  object-fit: contain;
+  color: inherit;
 }
-:root[data-theme="dark"] .theme-icon { filter: brightness(0.95); }
-.theme-icon.theme-icon-color { filter: none; }
+img.theme-icon { filter: invert(1) brightness(0.28) sepia(0.25); }
+:root[data-theme="dark"] img.theme-icon { filter: brightness(0.95); }
+img.theme-icon.theme-icon-color { filter: none; }
+svg.theme-icon { filter: none; }
 
 /* ---------- Buttons ---------- */
 .btn-primary,
@@ -174,8 +178,8 @@ kbd {
   border: 1px solid var(--ink);
 }
 .btn-primary:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.btn-primary .theme-icon { filter: brightness(1.2); }
-:root[data-theme="dark"] .btn-primary .theme-icon { filter: invert(1) brightness(0.2); }
+.btn-primary img.theme-icon { filter: brightness(1.2); }
+:root[data-theme="dark"] .btn-primary img.theme-icon { filter: invert(1) brightness(0.2); }
 
 .btn-ghost {
   background: transparent;
@@ -1310,8 +1314,8 @@ textarea.import-box:focus { border-color: var(--ink-2); }
 }
 .pill-toggle .theme-icon { width: 15px; height: 15px; }
 .pill-toggle.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-.pill-toggle.on .theme-icon { filter: brightness(1.2); }
-:root[data-theme="dark"] .pill-toggle.on .theme-icon { filter: invert(1) brightness(.2); }
+.pill-toggle.on img.theme-icon { filter: brightness(1.2); }
+:root[data-theme="dark"] .pill-toggle.on img.theme-icon { filter: invert(1) brightness(.2); }
 .pill-toggle.disabled { opacity: .4; cursor: default; }
 
 .accordion-row {

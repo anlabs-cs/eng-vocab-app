@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c34527"/>
+      <stop offset="100%" stop-color="#9e3319"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#4d180a" flood-opacity="0.32"/>
+    </filter>
+    <clipPath id="frontClip">
+      <rect x="96" y="148" width="320" height="230" rx="18"/>
+    </clipPath>
+  </defs>
+
+  <!-- Rounded square pen-red app icon -->
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="url(#bg)"/>
+
+  <!-- Back stacked index card -->
+  <g transform="rotate(-7.5 256 256)" filter="url(#cardShadow)">
+    <rect x="96" y="140" width="320" height="230" rx="18" fill="#e6ddcb"/>
+  </g>
+
+  <!-- Front ruled index card -->
+  <g transform="rotate(3 256 256)" filter="url(#cardShadow)">
+    <rect x="96" y="148" width="320" height="230" rx="18" fill="#fbf8f1"/>
+    <g clip-path="url(#frontClip)">
+      <!-- Red header margin rule -->
+      <line x1="96" y1="194" x2="416" y2="194" stroke="#b23a1e" stroke-width="4" stroke-opacity="0.82"/>
+      <!-- Ruled lines -->
+      <line x1="96" y1="244" x2="416" y2="244" stroke="#b9c6d8" stroke-width="2.5"/>
+      <line x1="96" y1="294" x2="416" y2="294" stroke="#b9c6d8" stroke-width="2.5"/>
+      <line x1="96" y1="344" x2="416" y2="344" stroke="#b9c6d8" stroke-width="2.5"/>
+    </g>
+    <!-- Crisp serif italic Ev monogram -->
+    <text x="256" y="324"
+          text-anchor="middle"
+          font-family="Georgia, 'Lora', 'Palatino Linotype', Palatino, 'Times New Roman', serif"
+          font-size="148"
+          font-weight="600"
+          font-style="italic"
+          letter-spacing="-6"
+          fill="#1d1913">Ev</text>
+  </g>
+</svg>

@@ -15,7 +15,7 @@ function renderEditor() {
       <input class="title-input" id="setTitleInput" value="${escapeAttr(s.title)}" placeholder="Enter a title">
 
       <div style="display:flex; flex-wrap:wrap; gap:18px; align-items:center;">
-        <button class="toggle-link" onclick="toggleImport()" id="importToggle"><img src="img/icon/import.png" class="theme-icon"> Import quickly</button>
+        <button class="toggle-link" onclick="toggleImport()" id="importToggle">${iconHtml('import')} Import quickly</button>
         <button class="toggle-link" onclick="autoFillAllMissingPhonetics(true)">Auto-fill phonetics</button>
       </div>
       <div id="importBox" class="hidden" style="margin-top:12px;">
@@ -90,7 +90,7 @@ function editorRowHtml(t, i) {
           </div>
         </div>
       </div>
-      <button class="rm" title="Remove" onclick="removeRow('${t.id}')"><img src="img/icon/x.png" class="theme-icon"></button>
+      <button class="rm" title="Remove" onclick="removeRow('${t.id}')">${iconHtml('x')}</button>
     </div>
   `;
 }
