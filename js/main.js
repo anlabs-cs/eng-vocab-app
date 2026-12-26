@@ -6,9 +6,7 @@ function isTypingTarget(el){
 let lastThemeToggle = 0;
 
 document.addEventListener('keydown', (e)=>{
-  if(DriveSync.needsLogin()) return; // login screen is showing
-  // help popup open: Esc closes it, every other shortcut is paused
-  if(typeof helpIsOpen==='function' && helpIsOpen()){ if(e.key==='Escape') helpClose(); return; }
+  if(document.getElementById('appSettings') || DriveSync.needsLogin()) return;
   // also check e.target: an input's own handler may re-render and drop focus
   // before the event bubbles up here, and that same Enter must not act twice
   const typing = isTypingTarget(document.activeElement) || isTypingTarget(e.target);
@@ -27,9 +25,10 @@ document.addEventListener('keydown', (e)=>{
 
   if(e.key==='Escape'){
     if(typing){ document.activeElement.blur(); return; }
-    if(view==='flashcards'){ session.optionsOpen ? fcCloseOptions() : go('detail'); }
-    else if(view==='learn'){ session.settingsOpen ? learnCloseSettings() : go('detail'); }
-    else if(view==='test-setup' || view==='results'){ go('detail'); }
+    if(view==='home'){ if(typeof closeMultiTestModal==='function') closeMultiTestModal(); }
+    else if(view==='flashcards'){ session.optionsOpen ? fcCloseOptions() : go('detail'); }
+    else if(view==='learn'){ session.settingsOpen ? learnCloseSettings() : go(session.testSetIds?.length > 1 ? 'home' : 'detail'); }
+    else if(view==='test-setup' || view==='results'){ go(session.testSetIds?.length > 1 ? 'home' : 'detail'); }
     else if(view==='detail'){
       if(detailMenuOpen) closeDetailMenuOnce();
       else if(editingTermId) cancelInlineEdit();
@@ -119,7 +118,7 @@ document.addEventListener('keydown', (e)=>{
   }
   else if(view==='results'){
     if(key==='r' && (session.retryIds||[]).length){ retryMissed(); }
-    else if(key==='Enter'){ e.preventDefault(); go('detail'); }
+    else if(key==='Enter'){ e.preventDefault(); go(session.testSetIds?.length > 1 ? 'home' : 'detail'); }
   }
 });
 

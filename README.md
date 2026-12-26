@@ -43,6 +43,8 @@
 
 ## Tính năng
 
+- **Ôn theo lịch cá nhân.** Trong **Today → Recommended practice**, app chọn một bộ có từ quá hạn lâu nhất. Nếu cùng hạn, từ sai nhiều được ưu tiên. Mỗi phiên có tối đa 10 từ, dành tối đa 2 chỗ cho từ mới khi còn nhiều từ đến hạn. Trả lời sai đưa từ về lịch ôn hôm nay. Trả lời đúng khi đến hạn sẽ giãn lịch theo các mốc 1, 2, 4, 8, 16, 32 ngày. Số lần sai đã ghi nhận có thể rút ngắn khoảng ôn tới một nửa, tối thiểu 1 ngày. Ôn đúng trước hạn giữ nguyên ngày hẹn.
+- **Nhắc học khi đóng app.** Mở **Settings → Daily study reminder**, chọn giờ và tải tệp `.ics`. Nhập tệp vào ứng dụng lịch và bật cảnh báo cho sự kiện. Lịch sẽ nhắc hằng ngày theo giờ đã chọn, kể cả ngày đã ôn xong. Bạn có thể sửa giờ hoặc xóa sự kiện trong lịch. Tính lịch ôn và tạo tệp nhắc đều chạy trên thiết bị, dùng được ngoại tuyến sau khi PWA đã lưu bộ nhớ đệm.
 - **3 chế độ học:** **Flashcards**, **Learn** (trắc nghiệm & tự luận tự đối chiếu đúng/sai) và **Test**, kèm ôn lại riêng các từ chưa thuộc.
 - **Chuỗi ngày học (Streak):** Huy hiệu ngọn lửa đổi màu theo cột mốc ngày học liên tiếp; chuyển xám nếu chưa học trong ngày và mất chuỗi khi bỏ quá 1 ngày.
 - **Sổ từ hay sai (Mistakes):** Tự động ghi lại các từ trả lời sai từ cả 3 chế độ, sắp xếp theo số lần sai nhiều nhất; trả lời đúng liên tiếp 2 lần sẽ tự chuyển sang mục **Fixed** (vẫn cho phép xoá thủ công).

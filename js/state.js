@@ -210,6 +210,11 @@ let session = {}; // transient state for study modes
 const root = document.getElementById('app');
 
 function getSet(id){
+  if(id === currentSetId && session.testSetIds?.length > 1){
+    const sources = SETS.filter(s => session.testSetIds.includes(s.id));
+    return {id, title: sources.map(s => s.title || '(Untitled)').join(' + '),
+      terms: sources.flatMap(s => s.terms.map(t => ({...t, id: JSON.stringify([s.id, t.id]), _sourceSetId: s.id})))};
+  }
   if(id === MISTAKES_SET_ID && typeof buildMistakesVirtualSet === 'function'){
     return buildMistakesVirtualSet();
   }
@@ -242,8 +247,14 @@ function pageForView(v, extra){
 }
 
 function go(v, extra){
+  const sources = session.testSetIds;
+  const minutes = session.testMinutes;
   view = v;
   session = extra || {};
+  if(sources?.length > 1 && ['test-setup','test','learn','results'].includes(v)){
+    session.testSetIds = sources;
+    session.testMinutes = minutes;
+  }
   const targetPage = pageForView(v, extra);
 
   if(targetPage !== currentPageFile()){

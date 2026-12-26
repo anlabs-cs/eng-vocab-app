@@ -1,8 +1,4 @@
-/* =========================================================
-   HELP: floating "?" button (bottom-left) + popup with the
-   usage guide, keyboard shortcuts and a contact e-mail.
-   Lives outside #app so re-rendering a view never removes it.
-========================================================= */
+/* Shared settings dialog on both pages and during study sessions. */
 const HELP_EMAIL = 'doan23092008@gmail.com'; // <- contact address (change here)
 
 const HELP_SHORTCUTS = [
@@ -58,60 +54,176 @@ const HELP_GUIDE = [
   ['Đồng bộ & Offline', 'Đăng nhập Google để lưu bộ từ vào Google Drive và dùng trên nhiều máy, hoặc chọn dùng không cần đăng nhập. Có thể cài ứng dụng (PWA) để học khi không có mạng.'],
 ];
 
-function helpIsOpen(){ return !!document.getElementById('helpOverlay'); }
-
-function helpOpen(){
-  if(helpIsOpen()) return;
+function openSettings(){
+  if(document.getElementById('appSettings')) return;
   const guide = HELP_GUIDE.map(([t, d]) =>
     `<li><strong>${t}.</strong> ${d}</li>`).join('');
   const keys = HELP_SHORTCUTS.map(([group, rows]) => `
     <tr class="help-group"><th colspan="2">${group}</th></tr>
     ${rows.map(([k, d]) => `<tr><td class="help-keys"><kbd>${k.split(' + ').join('</kbd> + <kbd>')}</kbd></td><td>${d}</td></tr>`).join('')}
   `).join('');
-  const el = document.createElement('div');
-  el.id = 'helpOverlay';
-  el.className = 'modal-overlay help-overlay';
-  el.onclick = helpClose;
-  el.innerHTML = `
-    <div class="modal help-modal" role="dialog" aria-modal="true" aria-label="Trợ giúp" onclick="event.stopPropagation()">
-      <div class="help-modal-header">
-        <h2>Trợ giúp</h2>
-        <button class="modal-close" id="helpCloseBtn" title="Đóng" onclick="helpClose()"><img src="img/icon/x.png" class="theme-icon"></button>
-      </div>
-      <div class="help-modal-body">
-        <h3 class="modal-subtitle" style="margin-top:2px;">Hướng dẫn sử dụng</h3>
+  const reminder = loadWebReminder();
+  const notifState = ('Notification' in window) ? Notification.permission : 'unsupported';
+  const statusText = !reminder.enabled
+    ? 'Reminds you on the web when the app is open.'
+    : notifState === 'granted'
+      ? `Web notification is on for ${reminder.time} daily (when the app is open).`
+      : notifState === 'denied'
+        ? 'Browser notifications are blocked — showing an in-app banner instead.'
+        : 'In-app banner reminder is on when the app is open.';
+  const dialog = document.createElement('dialog');
+  dialog.id = 'appSettings';
+  dialog.className = 'modal help-modal';
+  dialog.setAttribute('aria-labelledby', 'settingsTitle');
+  dialog.innerHTML = `
+    <div class="help-modal-header">
+      <h2 id="settingsTitle">Settings</h2>
+      <button class="modal-close" type="button" aria-label="Close settings" autofocus><img src="img/icon/x.png" class="theme-icon" alt=""></button>
+    </div>
+    <div class="help-modal-body">
+      <section class="review-reminder">
+        <h3>Daily study reminder</h3>
+        <div class="reminder-controls">
+          <label>Remind me at <input class="select-input" id="reminderTimeInput" type="time" value="${escapeAttr(reminder.time)}" onchange="updateReminderTime(this.value)"></label>
+          <button class="switch ${reminder.enabled ? 'on' : ''}" id="reminderToggleBtn" type="button" role="switch" aria-checked="${reminder.enabled ? 'true' : 'false'}" aria-label="Toggle daily reminder" onclick="toggleWebReminder()"><span class="knob"></span></button>
+        </div>
+        <div class="reminder-footer">
+          <p id="reminderStatus">${statusText}</p>
+          <button class="btn-ghost reminder-test-btn" type="button" onclick="sendWebReminder(true)">Test</button>
+        </div>
+      </section>
+      <section>
+        <h3>Help</h3>
+        <h4 class="modal-subtitle" style="margin-top:2px;">Hướng dẫn sử dụng</h4>
         <ul class="help-guide">${guide}</ul>
 
-        <h3 class="modal-subtitle">Phím tắt</h3>
+        <h4 class="modal-subtitle">Phím tắt</h4>
         <p class="modal-hint">Phím tắt không hoạt động khi đang gõ trong ô nhập (trừ các tổ hợp có <kbd>Ctrl</kbd>). Nhấn <kbd>Esc</kbd> để thoát khỏi ô nhập. Trên macOS dùng <kbd>⌘</kbd> thay cho <kbd>Ctrl</kbd>.</p>
         <table class="help-table"><tbody>${keys}</tbody></table>
 
-        <h3 class="modal-subtitle">Liên hệ</h3>
+        <h4 class="modal-subtitle">Liên hệ</h4>
         <p class="modal-hint">Có góp ý hoặc gặp lỗi? Hãy gửi email về:</p>
         <p class="help-contact">${HELP_EMAIL}</p>
-      </div>
+      </section>
     </div>`;
-  document.body.appendChild(el);
-  const c = document.getElementById('helpCloseBtn');
-  if(c) c.focus();
+  dialog.querySelector('.modal-close').onclick = () => dialog.close();
+  dialog.addEventListener('click', event => {
+    if(event.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    if(event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close();
+  });
+  dialog.addEventListener('close', () => dialog.remove(), {once:true});
+  document.body.appendChild(dialog);
+  dialog.showModal();
 }
 
-function helpClose(){
-  const el = document.getElementById('helpOverlay');
-  if(el) el.remove();
-  // don't leave a button focused: Space/Enter would re-trigger it
-  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
-}
-
-(function mountHelpButton(){
-  if(document.getElementById('helpFab')) return;
-  const b = document.createElement('button');
-  b.id = 'helpFab';
-  b.className = 'help-fab';
-  b.type = 'button';
-  b.title = 'Trợ giúp';
-  b.setAttribute('aria-label', 'Trợ giúp');
-  b.textContent = '?';
-  b.onclick = (e) => { e.currentTarget.blur(); helpOpen(); };
-  document.body.appendChild(b);
+(function mountSettingsButton(){
+  const button = document.createElement('button');
+  button.className = 'settings-fab';
+  button.type = 'button';
+  button.title = 'Settings';
+  button.setAttribute('aria-label', 'Settings');
+  button.setAttribute('aria-haspopup', 'dialog');
+  button.innerHTML = '<img src="img/icon/settings.png" class="theme-icon" alt="">';
+  button.onclick = openSettings;
+  document.body.appendChild(button);
 })();
+
+const REMINDER_KEY = 'vocabapp_reminder_v1';
+
+function loadWebReminder(){
+  try{
+    const raw = JSON.parse(localStorage.getItem(REMINDER_KEY) || '{}');
+    const time = /^([01]\d|2[0-3]):[0-5]\d$/.test(raw.time || '') ? raw.time : '20:00';
+    return { enabled: !!raw.enabled, time, lastNotifiedDate: raw.lastNotifiedDate || null };
+  }catch(e){
+    return { enabled: false, time: '20:00', lastNotifiedDate: null };
+  }
+}
+
+function saveWebReminder(r){
+  try{ localStorage.setItem(REMINDER_KEY, JSON.stringify(r)); }catch(e){}
+}
+
+function refreshReminderUi(){
+  const r = loadWebReminder();
+  const btn = document.getElementById('reminderToggleBtn');
+  const status = document.getElementById('reminderStatus');
+  if(btn){
+    btn.classList.toggle('on', r.enabled);
+    btn.setAttribute('aria-checked', r.enabled ? 'true' : 'false');
+  }
+  if(status){
+    const notifState = ('Notification' in window) ? Notification.permission : 'unsupported';
+    status.textContent = !r.enabled
+      ? 'Reminds you on the web when the app is open.'
+      : notifState === 'granted'
+        ? `Web notification is on for ${r.time} daily (when the app is open).`
+        : notifState === 'denied'
+          ? 'Browser notifications are blocked — showing an in-app banner instead.'
+          : 'In-app banner reminder is on when the app is open.';
+  }
+}
+
+async function toggleWebReminder(){
+  const r = loadWebReminder();
+  r.enabled = !r.enabled;
+  if(r.enabled && 'Notification' in window && Notification.permission === 'default'){
+    try{ await Notification.requestPermission(); }catch(e){}
+  }
+  saveWebReminder(r);
+  refreshReminderUi();
+  if(r.enabled) checkWebReminder();
+}
+
+function updateReminderTime(val){
+  if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(val || '')) return;
+  const r = loadWebReminder();
+  r.time = val;
+  // Allow firing again today if the user moved the time forward.
+  const now = new Date();
+  const cur = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  if(val > cur && r.lastNotifiedDate === todayStr()) r.lastNotifiedDate = null;
+  saveWebReminder(r);
+  refreshReminderUi();
+}
+
+function showReminderToast(message){
+  const existing = document.getElementById('reminderToast');
+  if(existing) existing.remove();
+  const toast = document.createElement('div');
+  toast.id = 'reminderToast';
+  toast.className = 'reminder-toast';
+  toast.setAttribute('role', 'status');
+  toast.innerHTML = `<span>${escapeHtml(message)}</span><button class="icon-btn small" type="button" aria-label="Dismiss reminder" onclick="this.parentElement.remove()"><img src="img/icon/x.png" class="theme-icon" alt=""></button>`;
+  document.body.appendChild(toast);
+  setTimeout(() => { if(toast.isConnected) toast.remove(); }, 10000);
+}
+
+function sendWebReminder(isTest){
+  const message = isTest ? 'Reminder test: Time to review your vocabulary!' : 'Time to review your vocabulary!';
+  showReminderToast(message);
+  if('Notification' in window && Notification.permission === 'granted'){
+    try{
+      const n = new Notification('EngVocabs', { body: message, icon: './img/icon/icon-512.png' });
+      n.onclick = () => { window.focus(); n.close(); };
+    }catch(e){}
+  }
+}
+
+function checkWebReminder(){
+  const r = loadWebReminder();
+  if(!r.enabled) return;
+  const today = typeof todayStr === 'function' ? todayStr() : '';
+  if(r.lastNotifiedDate === today) return;
+  const now = new Date();
+  const cur = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  if(cur >= r.time){
+    r.lastNotifiedDate = today;
+    saveWebReminder(r);
+    sendWebReminder(false);
+  }
+}
+
+setInterval(checkWebReminder, 30000);
+setTimeout(checkWebReminder, 1500);

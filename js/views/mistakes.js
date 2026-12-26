@@ -75,14 +75,10 @@ function renderMistakes(){
 
 function mistakeRowHtml(entry, isResolved){
   const t = entry.term;
-  const streak = Number(t.mistakeFixStreak) || 0;
-  const badgeHtml = isResolved
-    ? `<span class="fixed-badge">✓ Fixed</span> <span class="mistake-badge muted" title="Missed ${t.wrongCount} time${t.wrongCount===1?'':'s'}">×${t.wrongCount}</span>`
-    : `<span class="mistake-badge" title="Missed ${t.wrongCount} time${t.wrongCount===1?'':'s'}">×${t.wrongCount}</span>${streak > 0 ? ` <span class="fix-progress-tag" title="${streak} of ${MISTAKE_FIX_TARGET} consecutive right answers">${streak}/${MISTAKE_FIX_TARGET}</span>` : ''}`;
   return `
     <div class="term-row">
       <div class="t">
-        <div>${escapeHtml(t.term)} ${badgeHtml}</div>
+        <div>${escapeHtml(t.term)}</div>
         <div class="t-meta">
           ${t.pos ? `<span class="pos-tag">${escapeHtml(t.pos)}</span>` : ''}
           ${t.phonetic ? `<span class="phonetic">${escapeHtml(t.phonetic)}</span>` : ''}

@@ -298,19 +298,11 @@ function termRowHtml(t){
       </div>
     `;
   }
-  let mistakeTag = '';
-  if(isActiveMistake(t)){
-    const streak = Number(t.mistakeFixStreak) || 0;
-    const tip = `Missed ${t.wrongCount} time${t.wrongCount===1?'':'s'}${streak ? ` · ${streak}/${MISTAKE_FIX_TARGET} right to clear` : ''}`;
-    mistakeTag = `<span class="mistake-badge" title="${tip}">×${t.wrongCount}${streak ? ` · ${streak}/${MISTAKE_FIX_TARGET}` : ''}</span>`;
-  } else if(detailTermFilter === 'fixed' && isResolvedMistake(t)){
-    mistakeTag = `<span class="fixed-badge">✓ Fixed</span> <span class="mistake-badge muted" title="Missed ${t.wrongCount} time${t.wrongCount===1?'':'s'}">×${t.wrongCount}</span>`;
-  }
   const showDismiss = detailTermFilter !== 'all' && (isActiveMistake(t) || isResolvedMistake(t));
   return `
     <div class="term-row">
       <div class="t">
-        <div>${escapeHtml(t.term)} ${t.mastered?'<span class="mastered-tag" title="Known">✓</span>':''}${mistakeTag ? ' ' + mistakeTag : ''}</div>
+        <div>${escapeHtml(t.term)}</div>
         ${(t.pos || t.phonetic || (typeof isSingleWord === 'function' && isSingleWord(t.term)))
           ? `<div class="t-meta${(t.pos || t.phonetic) ? '' : ' hidden'}" id="termMeta_${t.id}">${t.pos?`<span class="pos-tag">${escapeHtml(t.pos)}</span>`:''} ${t.phonetic?`<span class="phonetic">${escapeHtml(t.phonetic)}</span>`:''}</div>`
           : ''}

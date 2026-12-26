@@ -60,8 +60,7 @@ function learnBuildQueue(s, settings){
   let base = s.terms;
   if(Array.isArray(session.onlyIds)){ // review due terms / retry missed terms
     const only = new Set(session.onlyIds);
-    const picked = s.terms.filter(t=>only.has(t.id));
-    if(picked.length) base = picked;
+    base = s.terms.filter(t=>only.has(t.id));
   }
   const pool = settings.studyStarred ? base.filter(t=>t.starred) : base;
   const ids = pool.length ? pool.map(t=>t.id) : base.map(t=>t.id); // fall back if no starred terms
@@ -86,8 +85,9 @@ function renderLearn(){
   }
   session.queue = session.queue.filter(id=>s.terms.some(t=>t.id===id)); // drop deleted terms
   if(session.queue.length===0){
+    if(!session.totalAnswered){ go('home'); return; }
     recordStudyActivity();
-    go('results', {mode:'learn', correct:session.correctCount, total:session.totalAnswered, retryIds:session.missedIds || [], onlyIds:session.onlyIds, reviewLabel:session.reviewLabel});
+    go('results', {mode:'learn', correct:session.correctCount, total:session.totalAnswered, retryIds:session.missedIds || [], onlyIds:session.onlyIds, reviewLabel:session.reviewLabel, testSetIds:session.testSetIds});
     return;
   }
   const termId = session.queue[0];
@@ -144,7 +144,7 @@ function renderLearn(){
         <div class="right">
           ${studyThemeBtnHtml()}
           <button class="icon-btn" title="Settings" onclick="learnOpenSettings()"><img src="img/icon/settings.png" class="theme-icon"></button>
-          <button class="icon-btn" title="Close (Esc)" onclick="go('detail')"><img src="img/icon/x.png" class="theme-icon"></button>
+          <button class="icon-btn" title="Close (Esc)" onclick="go('${Array.isArray(session.testSetIds) && session.testSetIds.length > 1 ? 'home' : 'detail'}')"><img src="img/icon/x.png" class="theme-icon"></button>
         </div>
       </div>
       <div class="study-body">

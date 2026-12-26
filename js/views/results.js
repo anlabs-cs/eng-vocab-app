@@ -4,6 +4,7 @@
 function renderResults(){
   const s = getSet(currentSetId);
   if(!s){ go('home'); return; }
+  const isMultiSet = Array.isArray(session.testSetIds) && session.testSetIds.length > 1;
   let title, scoreLine, stats, retryFn, reviewHtml='';
   const retryCount = Array.isArray(session.retryIds) ? session.retryIds.length : 0;
   const retryLabel = session.mode === 'flashcards'
@@ -35,7 +36,7 @@ function renderResults(){
       <div class="rstat"><div class="n" style="color:var(--good)">${session.correct}</div><div class="l">Correct</div></div>
       <div class="rstat"><div class="n" style="color:var(--bad)">${session.total-session.correct}</div><div class="l">Wrong</div></div>
     `;
-    retryFn = Array.isArray(session.onlyIds) ? "restartFilteredStudy('test-setup')" : "go('test-setup')";
+    retryFn = isMultiSet ? "restartMultiSetTest()" : (Array.isArray(session.onlyIds) ? "restartFilteredStudy('test-setup')" : "go('test-setup')");
     const hasWritten = session.questions.some(q=>q.type==='written');
     reviewHtml = `
       <div class="term-list-header"><h3>Answer review</h3></div>
@@ -63,7 +64,7 @@ function renderResults(){
           const rows = q.terms.map(t=>{
             const userDefId = q.matches[t.id];
             const userDef = q.right.find(r=>r.id===userDefId);
-            const rowCorrect = userDefId === t.id;
+            const rowCorrect = matchingAnswerCorrect(q, t);
             return `
               <div style="margin-top:6px; padding-top:6px; border-top:1px dashed var(--rule);">
                 <span style="color:var(--ink);">${escapeHtml(t.term)}</span>
@@ -108,7 +109,10 @@ function renderResults(){
         <div class="results-score">${scoreLine}</div>
         <div class="results-stats">${stats}</div>
         <div class="results-actions">
-          <button class="${!canStudyAgain && !retryCount ? 'btn-primary' : 'btn-ghost'}" title="${backLabel} (Enter)" onclick="go('detail')">${backLabel}</button>
+          ${isMultiSet
+            ? `<button type="button" class="${!canStudyAgain && !retryCount ? 'btn-primary' : 'btn-ghost'}" title="Home (Enter)" onclick="go('home')">Home</button>`
+            : `<button type="button" class="btn-ghost" onclick="go('home')">Home</button>
+               <button class="${!canStudyAgain && !retryCount ? 'btn-primary' : 'btn-ghost'}" title="${backLabel} (Enter)" onclick="go('detail')">${backLabel}</button>`}
           ${canStudyAgain ? `<button class="${retryCount ? 'btn-ghost' : 'btn-primary'}" onclick="${studyAgainFn}">Study again</button>` : ''}
           ${retryCount ? `<button class="btn-primary retry-missed-btn" title="Retry missed (R)" onclick="retryMissed()">${retryLabel}</button>` : ''}
         </div>
@@ -125,7 +129,16 @@ function retryMissed(){
   if(!ids.length) return;
   const label = session.reviewLabel || (currentSetId === MISTAKES_SET_ID ? 'Mistakes' : 'Missed terms');
   if(session.mode === 'flashcards') go('flashcards', {onlyIds: ids, reviewLabel: label});
-  else go('learn', {onlyIds: ids, reviewLabel: label});
+  else go('learn', {onlyIds: ids, reviewLabel: label, testSetIds: session.testSetIds});
+}
+
+function restartMultiSetTest(){
+  go('test-setup', {
+    testSetIds: session.testSetIds,
+    testMinutes: session.testMinutes,
+    testConfig: session.testConfig,
+    autoStart: true
+  });
 }
 
 function restartFilteredStudy(mode){
@@ -153,7 +166,7 @@ function recomputeTestResults(){
   session.questions.forEach(q=>{
     if(q.type === 'matching'){
       q.terms.forEach(t=>{
-        if(q.matches[t.id] === t.id) correct++; else wrong.add(t.id);
+        if(matchingAnswerCorrect(q, t)) correct++; else wrong.add(t.id);
       });
     } else if(q.isCorrect) correct++;
     else wrong.add(q.term.id);

@@ -31,20 +31,28 @@ function renderTestSetup(){
       grading: 'exact'            // 'exact' | 'lenient'
     };
   }
+  const isMultiSet = Array.isArray(session.testSetIds) && session.testSetIds.length > 1;
+  const closeTarget = isMultiSet ? 'home' : 'detail';
   const cfg = session.testConfig;
   if(isFiltered) cfg.starredOnly = false;
+  if(session.autoStart){
+    delete session.autoStart;
+    startTest();
+    return;
+  }
   const poolSize = cfg.starredOnly ? starredCount : max;
 
   root.innerHTML = `
     <div class="modal-overlay">
       <div class="modal" style="position:relative;">
-        <button class="modal-close" title="Close (Esc)" onclick="go('detail')"><img src="img/icon/x.png" class="theme-icon"></button>
-        <h2>Options</h2>
+        <button class="modal-close" title="Close (Esc)" onclick="go('${closeTarget}')"><img src="img/icon/x.png" class="theme-icon"></button>
+        <h2>Test options</h2>
+        ${session.testMinutes ? `<p class="modal-hint">${escapeHtml(s.title)} · ${session.testMinutes} minutes</p>` : ''}
         ${isFiltered ? `<p class="modal-hint" style="margin:-6px 0 12px;">Practicing <strong>${base.length}</strong> missed term${base.length===1?'':'s'}.</p>` : ''}
 
         <div class="modal-row">
           <span>Questions <span style="color:var(--ink-3); font-weight:400;">(max ${poolSize||1})</span></span>
-          <input type="number" class="num-input" id="qCount" min="1" max="${poolSize||1}" value="${Math.min(cfg.count, poolSize||1)}">
+          <input type="number" class="num-input" id="qCount" min="1" max="${poolSize||1}" oninput="session.testConfig.count = Number(this.value) || 1; session.customCount = true" value="${Math.min(cfg.count, poolSize||1)}">
         </div>
 
         ${isFiltered ? '' : `
@@ -114,7 +122,7 @@ function renderTestSetup(){
 
         <div class="modal-footer-row">
           <span></span>
-          <button class="btn-ghost" title="Cancel (Esc)" onclick="go('detail')">Cancel</button>
+          <button class="btn-ghost" title="Cancel (Esc)" onclick="go('${closeTarget}')">Cancel</button>
         </div>
       </div>
     </div>
@@ -125,6 +133,7 @@ function toggleTestSection(key){
   session[key] = !session[key];
   renderTestSetup();
 }
+
 
 function setTestOpt(key, value){
   session.testConfig[key] = value;
@@ -148,7 +157,9 @@ function startTest(){
     alert('No starred terms found. Turn off "Study only starred terms" or star some terms first.');
     return;
   }
-  cfg.count = Math.max(1, Math.min(basePool.length, parseInt(document.getElementById('qCount').value)||basePool.length));
+  const qCountEl = document.getElementById('qCount');
+  const requested = qCountEl ? parseInt(qCountEl.value) : parseInt(cfg.count);
+  cfg.count = Math.max(1, Math.min(basePool.length, requested || basePool.length));
 
   const types = [];
   if(cfg.trueFalse) types.push('tf');
@@ -157,7 +168,17 @@ function startTest(){
   if(cfg.written) types.push('written');
   if(types.length===0) types.push('mc');
 
-  const chosenTerms = shuffle(basePool).slice(0, cfg.count);
+  const shuffled = shuffle(basePool);
+  let chosenTerms = shuffled.slice(0, cfg.count);
+  if(session.testSetIds?.length > 1){
+    const represented = new Set();
+    const first = [], rest = [];
+    shuffled.forEach(t => {
+      (represented.has(t._sourceSetId) ? rest : first).push(t);
+      represented.add(t._sourceSetId);
+    });
+    chosenTerms = first.concat(rest).slice(0, cfg.count);
+  }
 
   // Matching is always added as its own question block (when enabled),
   // and can appear alongside other question types.
@@ -176,8 +197,22 @@ function startTest(){
   }
 
   session.testQuestions = questions;
+  if(session.testMinutes) session.testDeadline = Date.now() + session.testMinutes * 60000;
   go('test', session);
 }
+
+let testClockTimeout;
+function updateTestClock(){
+  clearTimeout(testClockTimeout);
+  if(view !== 'test' || !session.testDeadline) return;
+  const remaining = session.testDeadline - Date.now();
+  if(remaining <= 0){ submitTest(); return; }
+  const seconds = Math.ceil(remaining / 1000);
+  const clock = document.getElementById('testClock');
+  if(clock) clock.textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+  testClockTimeout = setTimeout(updateTestClock, remaining % 1000 || 1000);
+}
+document.addEventListener('visibilitychange', () => { if(!document.hidden) updateTestClock(); });
 
 function buildTestQuestion(type, term, s, cfg){
   const answerWithTerm = cfg.answerWith === 'both'
@@ -207,6 +242,11 @@ function buildTestQuestion(type, term, s, cfg){
 function buildMatchingQuestion(terms, cfg){
   const right = shuffle(terms.map(t=>({id:t.id, text:t.definition})));
   return { type:'matching', terms, right, matches:{}, selectedRight:null };
+}
+
+function matchingAnswerCorrect(q, term){
+  const chosen = q.right.find(answer => answer.id === q.matches[term.id]);
+  return !!chosen && chosen.text === term.definition;
 }
 
 function renderTest(){
@@ -248,13 +288,14 @@ function renderTest(){
     `;
   }).join('');
 
+  const isMultiSet = Array.isArray(session.testSetIds) && session.testSetIds.length > 1;
   root.innerHTML = `
     <div class="study-screen">
      <div class="study-sheet">
       <div class="study-top">
-        <div class="left">Test</div>
+        <div class="left">Test ${session.testDeadline ? '<span id="testClock" role="timer" aria-label="Time remaining"></span>' : ''}</div>
         <div class="center"><span class="setname">${escapeHtml(s.title)}${session.reviewLabel && !s.isVirtualMistakes ? ' · ' + escapeHtml(session.reviewLabel) : ''}</span></div>
-        <div class="right">${studyThemeBtnHtml()}<button class="icon-btn" title="Close (Esc)" onclick="go('detail')"><img src="img/icon/x.png" class="theme-icon"></button></div>
+        <div class="right">${studyThemeBtnHtml()}<button class="icon-btn" title="Close (Esc)" onclick="go('${isMultiSet ? 'home' : 'detail'}')"><img src="img/icon/x.png" class="theme-icon"></button></div>
       </div>
       <div class="study-body">
         <div class="study-inner">
@@ -269,6 +310,7 @@ function renderTest(){
   `;
   const newScrollEl = root.querySelector('.study-body');
   if(newScrollEl) newScrollEl.scrollTop = prevScrollTop;
+  if(session.testDeadline) updateTestClock();
 }
 
 function renderMatchingBody(q, qi){
@@ -284,10 +326,10 @@ function renderMatchingBody(q, qi){
         <div class="matching-drop ${rightItem?'filled':''}"
           ondragover="matchZoneDragOver(event)"
           ondragleave="matchZoneDragLeave(event)"
-          ondrop="matchZoneDrop(event, ${qi}, '${t.id}')"
-          onclick="matchZoneClick(${qi}, '${t.id}')">
+          ondrop="matchZoneDrop(event, ${qi}, ${jsArg(t.id)})"
+          onclick="matchZoneClick(${qi}, ${jsArg(t.id)})">
           <span>${rightItem ? escapeHtml(rightItem.text) : 'Drag an answer here'}</span>
-          ${rightItem ? `<span class="remove-x" onclick="event.stopPropagation(); matchRemove(${qi}, '${t.id}')"><img src="img/icon/x.png" class="theme-icon"></span>` : ''}
+          ${rightItem ? `<span class="remove-x" onclick="event.stopPropagation(); matchRemove(${qi}, ${jsArg(t.id)})"><img src="img/icon/x.png" class="theme-icon"></span>` : ''}
         </div>
       </div>
     `;
@@ -296,9 +338,9 @@ function renderMatchingBody(q, qi){
   const bankHtml = bankItems.map(r=>`
     <div class="matching-chip ${q.selectedRight===r.id?'picked':''}"
       draggable="true"
-      ondragstart="matchChipDragStart(event, ${qi}, '${r.id}')"
+      ondragstart="matchChipDragStart(event, ${qi}, ${jsArg(r.id)})"
       ondragend="matchChipDragEnd(event)"
-      onclick="matchChipClick(${qi}, '${r.id}')">
+      onclick="matchChipClick(${qi}, ${jsArg(r.id)})">
       ${escapeHtml(r.text)}
     </div>
   `).join('');
@@ -360,6 +402,8 @@ function setMcAnswer(i, val){ session.testQuestions[i].userAnswer = val; renderT
 function setWrittenAnswer(i, val){ session.testQuestions[i].userAnswer = val; }
 
 function submitTest(){
+  if(view !== 'test') return;
+  clearTimeout(testClockTimeout);
   const qs = session.testQuestions;
   const cfg = session.testConfig || {};
   const lenient = cfg.grading === 'lenient';
@@ -370,13 +414,13 @@ function submitTest(){
     if(q.type==='matching'){
       let allCorrect = q.terms.length>0;
       q.terms.forEach(t=>{
-        const isRight = q.matches[t.id] === t.id;
+        const isRight = matchingAnswerCorrect(q, t);
         if(!isRight){ allCorrect = false; wrongIds.add(t.id); }
         setTermMastery(currentSetId, t.id, isRight);
       });
       q.isCorrect = allCorrect;
       totalGraded += q.terms.length;
-      correct += q.terms.filter(t=>q.matches[t.id]===t.id).length;
+      correct += q.terms.filter(t=>matchingAnswerCorrect(q, t)).length;
       return;
     }
     let isCorrect = false;
@@ -395,5 +439,5 @@ function submitTest(){
     if(q.type==='written') q.prevSnap = prevSnap; // lets a changed verdict undo this update
   });
   recordStudyActivity();
-  go('results', {mode:'test', correct, total:totalGraded, questions:qs, retryIds:[...wrongIds], onlyIds:session.onlyIds, reviewLabel:session.reviewLabel});
+  go('results', {mode:'test', correct, total:totalGraded, questions:qs, retryIds:[...wrongIds], onlyIds:session.onlyIds, reviewLabel:session.reviewLabel, testSetIds:session.testSetIds, testMinutes:session.testMinutes, testConfig:session.testConfig});
 }

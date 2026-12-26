@@ -46,7 +46,7 @@ function getStreak(){
    SPACED REPETITION (Leitner boxes)
    Each studied term has box 0..6 and a due date (YYYY-MM-DD).
    Correct answer on a due term -> next box, due again after
-   SRS_INTERVALS[box] days. Wrong answer -> box 0, due today.
+   the box interval adjusted for past mistakes. Wrong answer -> box 0, due today.
    Answering a term correctly again before it is due does not
    push it further (no cheating by repeating a set 5x a day).
 --------------------------------------------------------- */
@@ -62,13 +62,16 @@ function isTermDue(t, today){
 }
 function srsSchedule(t, correct){
   const today = todayStr();
-  const box = Number.isInteger(t.box) ? t.box : 0;
+  const box = Number.isInteger(t.box) ? Math.max(0, Math.min(t.box, SRS_MAX_BOX)) : 0;
   if(!correct){
     t.box = 0;
     t.due = today;
   } else if(!t.due || t.due <= today){
     t.box = Math.min(box + 1, SRS_MAX_BOX);
-    t.due = addDays(today, SRS_INTERVALS[t.box]);
+    // Each recorded miss shortens the interval, down to half the base interval.
+    const misses = Math.max(0, Number(t.wrongCount) || 0);
+    const days = Math.max(1, Math.round(SRS_INTERVALS[t.box] / (1 + Math.min(misses, 5) / 5)));
+    t.due = addDays(today, days);
   }
   t.lastReviewed = today;
 }
@@ -113,6 +116,12 @@ function allResolvedMistakes(){
   return out.sort((a, b) => compareMistakeTerms(a.term, b.term));
 }
 function findTermOwner(termId, preferredSetId){
+  if(preferredSetId === currentSetId && session.testSetIds?.length > 1){
+    const [sourceId, originalId] = JSON.parse(termId);
+    const set = SETS.find(s => s.id === sourceId);
+    const term = set?.terms.find(t => t.id === originalId);
+    return term ? {set, term} : null;
+  }
   if(preferredSetId && preferredSetId !== MISTAKES_SET_ID){
     const s = SETS.find(x => x.id === preferredSetId);
     const t = s && s.terms.find(x => x.id === termId);
@@ -167,6 +176,15 @@ function buildMistakesVirtualSet(){
 function distractorPoolFor(s, termId, field){
   const target = s && s.terms ? s.terms.find(t => t.id === termId) : null;
   const base = (s && s.terms ? s.terms : []).filter(t => t.id !== termId);
+  if(session.testSetIds?.length > 1 && field && target){
+    const seen = new Set([String(target[field]).trim().toLowerCase()]);
+    return base.filter(t => {
+      const answer = String(t[field]).trim().toLowerCase();
+      if(!answer || seen.has(answer)) return false;
+      seen.add(answer);
+      return true;
+    });
+  }
   if(!s || !s.isVirtualMistakes || base.length >= 3) return base;
   const pool = base.slice();
   const seenIds = new Set([termId, ...pool.map(t => t.id)]);
@@ -292,6 +310,45 @@ function dueTermIds(s){
 }
 function totalDueCount(){
   return SETS.reduce((n,s)=>n + dueTermIds(s).length, 0);
+}
+
+function compareReviewPriority(a, b){
+  // Oldest due first so easier words eventually outrank today's mistakes.
+  return a.due.localeCompare(b.due) || compareMistakeTerms(a, b);
+}
+
+function recommendedReview(sets, today = todayStr()){
+  let chosenSet = null;
+  let earliestDue = null;
+  let nextDate = null;
+  for(const set of sets){
+    for(const term of set.terms){
+      if(!term.due){
+        if(!chosenSet) chosenSet = set;
+      } else if(isTermDue(term, today)){
+        if(!earliestDue || compareReviewPriority(term, earliestDue) < 0){
+          chosenSet = set;
+          earliestDue = term;
+        }
+      } else if(!nextDate || term.due < nextDate){
+        nextDate = term.due;
+      }
+    }
+  }
+  if(!chosenSet) return {nextDate};
+
+  const limit = 10;
+  const due = chosenSet.terms.filter(t => isTermDue(t, today)).sort(compareReviewPriority);
+  const fresh = chosenSet.terms.filter(t => !t.due);
+  // Reserve up to two places for first encounters, fill spare places from either group.
+  const reviews = due.slice(0, limit - Math.min(2, fresh.length));
+  const firstEncounters = fresh.slice(0, limit - reviews.length);
+  return {
+    set: chosenSet,
+    ids: reviews.concat(firstEncounters).map(t => t.id),
+    reviews: reviews.length,
+    fresh: firstEncounters.length
+  };
 }
 function setMasteryStats(s){
   const total = s.terms.length;
