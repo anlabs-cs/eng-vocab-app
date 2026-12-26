@@ -61,7 +61,6 @@
 
 - **Dùng ngay trên web (khuyên dùng):** Mở **[engvocabs.vercel.app](https://engvocabs.vercel.app)** trên Chrome / Edge / Safari.
 - **Cài thành app offline (PWA):** Nhấn biểu tượng **Install / Cài đặt** trên thanh địa chỉ trình duyệt (hoặc *Add to Home Screen* trên iOS).
-- **Chạy cục bộ từ mã nguồn:** Chạy `start.bat` (Windows) hoặc `./start.sh` (macOS / Linux) rồi mở `http://localhost:8765`.
 
 <details>
 <summary><strong>Định dạng nhập nhanh danh sách từ</strong></summary>
